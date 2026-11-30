@@ -1,0 +1,913 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Matriks Variabel Tipologi BP3KP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: toolbar + tab bar on top, one full-width working table per tab. Yellow cells are editable, white cells are calculated (same convention as the Excel). */
+:root{
+  --bg:#f4f6f4; --surface:#ffffff; --ink:#1b2421; --muted:#5b6a64; --line:#dde3df;
+  --accent:#0b6b57; --accent-ink:#ffffff; --accent-soft:#dff0ea;
+  --edit:#fff6cf; --edit-line:#ead88a; --calc:#f0f3f1; --head:#e7ece9; --group:#d5ded9;
+  --good:#0b6b57; --mid:#2f5fa8; --low:#b26a00; --bad:#b3261e;
+  --chip-a:#dff0ea; --chip-b:#e1ebf8; --chip-c:#fbead0; --seg1:#2d4f6c; --seg2:#9bb7cf; --grid:#cfd8d3;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --surface:#1a2220; --ink:#e6ece9; --muted:#9aaaa3; --line:#2b3733;
+  --accent:#4cc3a3; --accent-ink:#0a1612; --accent-soft:#1d3a33;
+  --edit:#3a3418; --edit-line:#6b5f26; --calc:#212b28; --head:#222d2a; --group:#2c3b36;
+  --good:#4cc3a3; --mid:#7aa7e6; --low:#e8a54a; --bad:#f08a82;
+  --chip-a:#1d3a33; --chip-b:#1f3350; --chip-c:#43331a; --seg1:#6f9fc9; --seg2:#34506b; --grid:#34423d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121816; --surface:#1a2220; --ink:#e6ece9; --muted:#9aaaa3; --line:#2b3733;
+  --accent:#4cc3a3; --accent-ink:#0a1612; --accent-soft:#1d3a33;
+  --edit:#3a3418; --edit-line:#6b5f26; --calc:#212b28; --head:#222d2a; --group:#2c3b36;
+  --good:#4cc3a3; --mid:#7aa7e6; --low:#e8a54a; --bad:#f08a82;
+  --chip-a:#1d3a33; --chip-b:#1f3350; --chip-c:#43331a; --seg1:#6f9fc9; --seg2:#34506b; --grid:#34423d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:1600px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.status{font-size:12px;color:var(--muted)}
+.panel{display:none}.panel.on{display:block}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 14px;color:var(--muted);font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:5px;border:1px solid var(--line)}
+.sw.e{background:var(--edit);border-color:var(--edit-line)}.sw.c{background:var(--calc)}
+.tablebox{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-height:72vh}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+thead th{background:var(--head);position:sticky;z-index:2;font-weight:600;text-align:center}
+thead th{top:0}
+thead th.grp{background:var(--group)}
+th.namecol,td.namecol{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;min-width:128px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+thead th.namecol{z-index:3;background:var(--head)}
+tr.balai td{background:var(--calc);font-weight:600}
+tr.balai td.namecol{background:var(--calc)}
+td.num,td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.calc{background:var(--calc)}
+td.c{text-align:center}
+input.cell{width:100%;min-width:84px;border:1px solid var(--edit-line);background:var(--edit);border-radius:4px;padding:3px 6px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
+input.cell.wide{min-width:128px}
+input.name{width:100%;min-width:180px;border:1px solid transparent;background:transparent;border-radius:4px;padding:3px 6px;font-weight:inherit}
+input.name:hover,input.name:focus{border-color:var(--edit-line);background:var(--edit)}
+tr.prov td.namecol{padding-left:22px;font-weight:400}
+.rowtools{display:inline-flex;gap:4px;margin-left:6px}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:15px;line-height:1}.x:hover{color:var(--bad)}
+.addrow td{background:var(--surface);border-bottom:1px solid var(--line)}
+.score{font-weight:600}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid transparent}
+.chip.a{background:var(--chip-a);color:var(--good)}.chip.b{background:var(--chip-b);color:var(--mid)}.chip.c{background:var(--chip-c);color:var(--low)}
+.chip.nd{background:var(--calc);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.card .row b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.form label{color:var(--ink)}
+.in{width:96px;border:1px solid var(--edit-line);background:var(--edit);border-radius:4px;padding:4px 8px;text-align:right;font-family:var(--mono)}
+.in.txt{width:150px;text-align:left;font-family:var(--font)}
+.sum{font-size:12px;font-weight:600}
+.sum.ok{color:var(--good)}.sum.bad{color:var(--bad)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:600}
+dialog,.pastebox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+textarea{width:100%;min-height:140px;font-family:var(--mono);font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+h2{font-size:15px;margin:18px 0 8px}
+.small{font-size:12px;color:var(--muted)}
+
+.simgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:16px}
+.simcard{padding:10px 12px}.simcard.pool{border-style:dashed}
+.simhead{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.simhead input.name{border-color:var(--edit-line);background:var(--edit);font-weight:600}
+.prow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)}
+.prow span{min-width:0;overflow-wrap:anywhere}.prow small{display:block;color:var(--muted);font-size:11px}
+.prow select{max-width:150px;background:var(--edit);border:1px solid var(--edit-line);border-radius:4px;padding:3px 4px;font-size:12px}
+.nsrow{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.nsrow .in{width:100%;min-width:0}
+td.wrap{white-space:normal;min-width:220px;max-width:340px;font-size:12px;color:var(--muted)}
+
+.grip{cursor:grab;color:var(--muted);font-size:18px;line-height:1;padding:0 4px;user-select:none}
+.simcard.over{outline:2px dashed var(--accent);outline-offset:2px}.simcard.drag{opacity:.45}
+#chartBox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+#chartBox:fullscreen{padding:24px;overflow:auto}
+#chartBox svg{display:block;width:100%;height:auto}
+.opt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.opt .lbl{font-size:12px;color:var(--muted);margin-right:6px}
+
+.slidewrap{width:100%;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fff}
+.slidehead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px;gap:8px;flex-wrap:wrap}
+.slidehead b{font-size:13px}
+.slide{width:1280px;position:relative;background:#fff;color:#1d2b33;font-family:"Poppins",Arial,Helvetica,sans-serif;overflow:hidden;transform-origin:top left}
+.slide *{box-sizing:border-box}
+.sl-band{height:84px;padding:12px 36px;color:#fff;background:linear-gradient(100deg,#0a5a74 0%,#0e7a92 58%,#46a3b0 100%);position:relative}
+.sl-band h2{margin:0;font-size:27px;line-height:1.2;font-weight:700;letter-spacing:.01em;text-transform:uppercase;color:#fff}
+.sl-band h3{margin:0;font-size:20px;line-height:1.3;font-weight:600;text-transform:uppercase;color:#fff}
+.sl-brand{position:absolute;right:26px;top:14px;background:#fff;color:#0a5a74;border-radius:24px;padding:6px 16px;font-size:9.5px;font-weight:700;line-height:1.25;letter-spacing:.03em}
+.sl-body{padding:20px 32px 24px}
+.sl-cols{display:grid;gap:16px}.sl-pill{height:64px}
+.sl-pill{position:relative;background:#0c6a86;color:#fff;border-radius:9px;min-height:54px;padding:8px 10px 8px 34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:500;line-height:1.2;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.sl-num{position:absolute;left:-8px;top:-10px;width:28px;height:28px;border-radius:50%;background:#e9d9a6;color:#0c6a86;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.sl-sub{background:#e5e5e5;border-radius:6px;text-align:center;font-size:16px;padding:4px 0;margin:10px 0 4px;color:#444}
+.sl-int{width:100%;border-collapse:separate;border-spacing:0;font-size:16px}
+.sl-int th{background:#c8b672;color:#fff;font-weight:500;padding:6px 4px;text-align:center;border:0}
+.sl-pill small{font-size:.8em;opacity:.9;font-weight:400}.sl-int{table-layout:fixed}.sl-int td.iv{white-space:nowrap}.sl-int td{height:38px;padding:4px 6px;text-align:center;border:0;color:#222;white-space:normal;word-break:break-word}
+.sl-int tr:nth-child(odd) td{background:#f3edd6}.sl-int tr:nth-child(even) td{background:#e9e1c2}
+.sl-cards{display:grid;gap:26px;padding:40px 70px}
+.sl-card{display:grid;grid-template-columns:230px 1fr 1fr;align-items:center;gap:24px}
+.sl-thr{background:#0c6a86;color:#fff;border-radius:10px;padding:22px 24px;box-shadow:0 4px 8px rgba(0,0,0,.25)}
+.sl-thr small{display:block;font-size:13px;opacity:.9}.sl-thr b{font-size:34px;font-weight:600}
+.sl-type{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:20px 24px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.sl-type small{display:block;font-size:13px;color:#555}.sl-type b{font-size:24px;font-weight:600}
+.sl-card p{margin:0;font-size:17px;line-height:1.5;color:#222}
+.sl-legend{display:flex;gap:18px;margin-bottom:12px}
+.sl-chip{flex:1;display:flex;align-items:center;gap:0;background:#fff;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.2);overflow:hidden;min-height:38px}
+.sl-chip i{font-style:normal;font-weight:700;font-size:17px;padding:7px 14px;min-width:84px;text-align:center;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.sl-chip span{font-weight:600;font-size:13px;padding:0 14px;color:#333}
+.sl-two{display:grid;gap:18px;align-items:start}
+.sl-tab{width:100%;border-collapse:collapse}
+.sl-tab th{padding:3px 4px;text-align:center;font-weight:600;line-height:1.15;border:0;color:#fff}
+.sl-tab td{padding:0 6px;border:0;text-align:center;line-height:1.1;color:#1f2a30}
+.sl-tab td.l{text-align:left}
+.sl-calc th{background:#4d6b7a}.sl-calc th.s{background:#c9d6dd;color:#223}
+.sl-calc tr.r:nth-child(odd) td{background:#e9eef1}.sl-calc tr.r:nth-child(even) td{background:#f6f8f9}
+.sl-rank th.g1{background:#c8b672}.sl-rank th.g2{background:#4d6b7a}.sl-rank th.s{background:#cfd9de;color:#223}.sl-rank th.s0{background:#f1ecd6;color:#223}
+.sl-rank tr.r td.b{background:#f7f4e8}
+.slide table th,.slide table td{white-space:normal;border:0;font-family:inherit}
+.slide .sl-two>div{min-width:0}
+.slide .sl-tab td,.slide .sl-tab th{padding-top:0;padding-bottom:0}
+.sl-calc{width:auto!important}.sl-calc th.s:nth-child(n+3){min-width:64px;font-size:.88em;white-space:nowrap;line-height:1.25;padding:5px 5px}.sl-calc th.s:nth-child(2){padding:5px 8px}
+.slide .sl-rank.wl td:not(.l){white-space:nowrap;font-size:.88em}.sl-calc.wl th.s:nth-child(n+3){min-width:50px;font-size:.78em;padding:5px 2px}.sl-calc.wl td{padding:0 3px}.sl-rank th.s{line-height:1.3;padding:5px 4px}
+.slide table td.nw,.slide .sl-rank td:not(.l){white-space:nowrap}
+.sl-foot{font-weight:700;font-size:12px;margin-top:6px;display:flex;gap:40px}
+@media (max-width:640px){th.namecol,td.namecol{min-width:128px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Matriks Variabel Tipologi BP3KP</h1>
+      <p class="sub">Input variabel, perhitungan skor, dan rekap per provinsi dan per BP3KP. Ubah angka di sel kuning, hasilnya langsung dihitung ulang.</p>
+    </div>
+    <div class="tools">
+      <span class="status" id="saveStatus" aria-live="polite"></span>
+      <button class="btn" id="btnTheme" aria-label="Ganti mode tampilan"></button>
+      <button class="btn" id="btnXlsx">Unduh Excel</button>
+      <button class="btn" id="btnData">Salin / Tempel Data</button>
+      <button class="btn danger" id="btnReset">Kembalikan data awal</button>
+    </div>
+  </header>
+
+  <div id="dataBox" class="pastebox" hidden>
+    <p class="small" style="margin-top:0">Salin data untuk disimpan di berkas teks, atau tempel data yang pernah Anda simpan lalu tekan Muat. Jika tombol Unduh Excel tidak jalan di halaman ini, gunakan Salin Data atau buka berkas versi unduhan.</p>
+    <textarea id="dataText" aria-label="Data JSON"></textarea>
+    <div class="bar" style="margin:8px 0 0">
+      <button class="btn" id="btnCopy">Salin</button>
+      <button class="btn primary" id="btnLoad">Muat data dari kotak ini</button>
+      <span class="status" id="dataMsg" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-tab="input">Input Variabel</button>
+    <button class="tab" role="tab" data-tab="pengaturan">Pengaturan</button>
+    <button class="tab" role="tab" data-tab="perhitungan">Perhitungan</button>
+    <button class="tab" role="tab" data-tab="rekap-provinsi">Rekap Provinsi</button>
+    <button class="tab" role="tab" data-tab="rekap-bp3kp">Rekap BP3KP</button>
+    <button class="tab" role="tab" data-tab="simulasi-bp3kp">Simulasi BP3KP</button>
+    <button class="tab" role="tab" data-tab="grafik">Grafik</button>
+    <button class="tab" role="tab" data-tab="paparan">Paparan</button>
+  </nav>
+
+  <section class="panel" id="p-input">
+    <div class="note" id="importBox">
+      <b>Impor dari Excel</b>
+      <p class="small" style="margin:4px 0 8px">Pilih berkas Excel asli Anda (sheet "Variabel (input)"). Data BP3KP, provinsi, dan variabel dibaca dari sana dan menggantikan isi di bawah. Anda cukup mengubah Excel sekali, lalu impor lagi ke sini. Sebelum diterapkan, Anda akan melihat ringkasan dulu.</p>
+      <div class="bar" style="margin:0"><input type="file" id="fileXlsx" accept=".xlsx,.xlsm,.xls" aria-label="Pilih berkas Excel"><span class="status" id="impMsg" aria-live="polite">atau seret berkas Excel ke kotak ini</span></div>
+      <div id="impPreview"></div>
+    </div>
+    <div id="inputTable"></div>
+  </section>
+  <section class="panel" id="p-pengaturan"></section>
+  <section class="panel" id="p-perhitungan"></section>
+  <section class="panel" id="p-rekap-provinsi"></section>
+  <section class="panel" id="p-rekap-bp3kp"></section>
+  <section class="panel" id="p-simulasi-bp3kp"></section>
+  <section class="panel" id="p-grafik"></section>
+  <section class="panel" id="p-paparan"></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<script>
+const DEFAULT = {"balai": [{"no": 1, "nama": "BP3KP SUMATERA I", "provinsi": [{"nama": "Aceh", "u": [2602, 1956, null, 6220, 32, 60, 0, 60, null, null, 2076, 1492, 7, 211], "kab": 23, "aset": 238975495990, "pagu": 2079615542000, "sdm": null, "ket": 477}], "aset_ns": 1693075343, "pagu_ns": 5295876000, "sdm": 103, "status": "Tetap"}, {"no": 2, "nama": "BP3KP SUMATERA II", "provinsi": [{"nama": "Sumatera Utara", "u": [1992, 6260, null, 919, 16, 0, 50, 50, null, null, 11496, 7709, 267, 2320], "kab": 33, "aset": 228737170729, "pagu": 606955813000, "sdm": null, "ket": 462}], "aset_ns": 11765378807, "pagu_ns": 2681054000, "sdm": 99, "status": "Tetap"}, {"no": 3, "nama": "BP3KP SUMATERA III", "provinsi": [{"nama": "Sumatera Barat", "u": [722, 1078, 140, 834, 0, 0, 0, 134, null, null, 4151, 2830, 124, 1395], "kab": 19, "aset": 190263716635, "pagu": 451290681000, "sdm": null, "ket": 410}, {"nama": "Riau", "u": [433, 616, null, null, 44, 0, 0, 0, null, null, 8685, 5467, 376, 1927], "kab": 12, "aset": 142450289985, "pagu": 153266587000, "sdm": null, "ket": 235}, {"nama": "Kepulauan Riau", "u": [0, 473, null, null, 58, 0, 0, 0, null, null, 5274, 3786, 200, 805], "kab": 7, "aset": 107280398394, "pagu": 89633975000, "sdm": null, "ket": 870}], "aset_ns": 1288594033, "pagu_ns": 2945837000, "sdm": 125, "status": "Tetap"}, {"no": 4, "nama": "BP3KP SUMATERA IV", "provinsi": [{"nama": "Jambi", "u": [1527, 1762, null, 48, 12, 12, 0, 0, null, null, 8415, 6143, 433, 1988], "kab": 11, "aset": 15728295977, "pagu": 141053560000, "sdm": null, "ket": 255}, {"nama": "Bengkulu", "u": [121, 1176, null, null, 0, 0, 0, 0, null, null, 2493, 1657, 125, 890], "kab": 10, "aset": 47036101706, "pagu": 86428374000, "sdm": null, "ket": 450}], "aset_ns": 1036783000, "pagu_ns": 1961938000, "sdm": 85, "status": "Tetap"}, {"no": 5, "nama": "BP3KP SUMATERA V", "provinsi": [{"nama": "Sumatera Selatan", "u": [366, 1537, null, null, 44, 44, 58, 0, null, null, 16452, 12380, 575, 2122], "kab": 17, "aset": 60965709462, "pagu": 307355131000, "sdm": null, "ket": 270}, {"nama": "Kepulauan Bangka Belitung", "u": [350, 868, null, null, 0, 0, 0, 58, null, null, 2440, 1665, 163, 577], "kab": 7, "aset": 13303928073, "pagu": 77328072000, "sdm": null, "ket": 390}, {"nama": "Lampung", "u": [2394, 1997, null, null, 0, 60, 0, 0, null, 34, 6167, 5002, 406, 2201], "kab": 15, "aset": 20870361514, "pagu": 298599454000, "sdm": null, "ket": 330}], "aset_ns": 1143098000, "pagu_ns": 2288129000, "sdm": 135, "status": "Tetap"}, {"no": 6, "nama": "BP3KP JAWA I", "provinsi": [{"nama": "DKI Jakarta", "u": [158, 150, null, null, 0, 0, 0, 0, null, null, null, null, 7893, 2048], "kab": 6, "aset": 66765609700, "pagu": 230012600000, "sdm": null, "ket": 120}, {"nama": "Banten", "u": [1762, 1303, null, 104, 0, 0, 281, 186, null, null, 18966, 13196, 453, 2631], "kab": 8, "aset": 37130661109, "pagu": 277180669000, "sdm": null, "ket": 180}], "aset_ns": 2892875438623, "pagu_ns": 4317131000, "sdm": 137, "status": "Tetap"}, {"no": 7, "nama": "BP3KP JAWA II", "provinsi": [{"nama": "Jawa Barat", "u": [6374, 13916, null, null, 77, 184, 444, 660, null, null, 62591, 44579, 2274, 19837], "kab": 27, "aset": 424870939354, "pagu": 1109544715000, "sdm": null, "ket": 144}], "aset_ns": 75989728314, "pagu_ns": 5756953000, "sdm": 107, "status": "Tetap"}, {"no": 8, "nama": "BP3KP JAWA III", "provinsi": [{"nama": "Jawa Tengah", "u": [7534, 13727, null, null, 87, 44, 0, 51, null, 16, 24470, 18014, 2063, 34010], "kab": 35, "aset": 682641657685, "pagu": 775176404000, "sdm": null, "ket": 212}, {"nama": "Daerah Istimewa Yogyakarta", "u": [105, 1170, null, null, 44, 0, 0, 0, null, null, 586, 366, 181, 3694], "kab": 5, "aset": 77588669495, "pagu": 116831428000, "sdm": null, "ket": 66}], "aset_ns": 204445782549, "pagu_ns": 3279071000, "sdm": 143, "status": "Tetap"}, {"no": 9, "nama": "BP3KP JAWA IV", "provinsi": [{"nama": "Jawa Timur", "u": [4165, 3962, null, null, 96, 60, 192, 244, null, 15, 18361, 13979, 2239, 24179], "kab": 38, "aset": 118601964805, "pagu": 798572560000, "sdm": null, "ket": 351}], "aset_ns": 2921083636, "pagu_ns": 3550200000, "sdm": 127, "status": "Naik"}, {"no": 10, "nama": "BP3KP NUSA TENGGARA I", "provinsi": [{"nama": "Bali", "u": [31, 651, null, null, 0, 60, 0, 0, null, null, 1699, 939, 209, 2593], "kab": 9, "aset": 18312852755, "pagu": 103047281000, "sdm": null, "ket": 195}, {"nama": "Nusa Tenggara Barat", "u": [1610, 2450, null, null, 0, 0, 0, 329, null, null, 5390, 2656, 147, 1746], "kab": 10, "aset": 28442269320, "pagu": 225623613000, "sdm": null, "ket": 317}], "aset_ns": 1055441818, "pagu_ns": 5905219000, "sdm": 114, "status": "Naik"}, {"no": 11, "nama": "BP3KP NUSA TENGGARA II", "provinsi": [{"nama": "Nusa Tenggara Timur", "u": [436, 384, null, null, 43, 0, 115, 0, null, null, 1324, 660, 100, 600], "kab": 22, "aset": 243153974915, "pagu": 365759163000, "sdm": null, "ket": 484}], "aset_ns": 1325777563, "pagu_ns": 2348149000, "sdm": 52, "status": "Tetap"}, {"no": 12, "nama": "BP3KP KALIMANTAN I", "provinsi": [{"nama": "Kalimantan Barat", "u": [3096, 3273, null, null, 32, 32, 0, 0, null, null, 8957, 7043, 65, 778], "kab": 14, "aset": 258954014297, "pagu": 395198624000, "sdm": null, "ket": 450}, {"nama": "Kalimantan Tengah", "u": [868, 721, null, 50, 87, 0, 0, 0, null, null, 5233, 3829, 174, 1243], "kab": 14, "aset": 92918508052, "pagu": 108180703000, "sdm": null, "ket": 570}], "aset_ns": 1280460547, "pagu_ns": 2470218000, "sdm": 84, "status": "Tetap"}, {"no": 13, "nama": "BP3KP KALIMANTAN II", "provinsi": [{"nama": "Kalimantan Selatan", "u": [96, 1057, null, null, 44, 44, 426, 172, null, null, 11218, 7967, 209, 1692], "kab": 13, "aset": 51510844263, "pagu": 109604142000, "sdm": null, "ket": 420}, {"nama": "Kalimantan Timur", "u": [655, 829, null, null, 845, 305, 0, 168, null, null, 2852, 2129, 230, 2318], "kab": 10, "aset": 127069869081, "pagu": 161939756000, "sdm": null, "ket": 380}, {"nama": "Kalimantan Utara", "u": [0, 314, null, null, 0, 0, 0, 0, null, 16, 596, 460, 27, 199], "kab": 5, "aset": 17392275800, "pagu": 76541411000, "sdm": null, "ket": 530}], "aset_ns": 2038790765, "pagu_ns": 2886471000, "sdm": 127, "status": "Tetap"}, {"no": 14, "nama": "BP3KP SULAWESI I", "provinsi": [{"nama": "Sulawesi Utara", "u": [748, 569, 287, null, 0, 44, 0, 0, null, null, 3015, 2309, 41, 856], "kab": 15, "aset": 110805045120, "pagu": 271394592000, "sdm": null, "ket": 260}, {"nama": "Gorontalo", "u": [0, 660, null, null, 0, 0, 497, 0, null, null, 1969, 1476, 18, 432], "kab": 6, "aset": 108211674683, "pagu": 93305235000, "sdm": null, "ket": 390}, {"nama": "Maluku Utara", "u": [674, 166, 49, null, 0, 0, 0, 0, null, 23, 72, 68, 16, 130], "kab": 10, "aset": 9900627437, "pagu": 202632440000, "sdm": null, "ket": 480}], "aset_ns": 709659807, "pagu_ns": 2480629000, "sdm": 108, "status": "Turun"}, {"no": 15, "nama": "BP3KP SULAWESI II", "provinsi": [{"nama": "Sulawesi Tengah", "u": [81, 346, null, null, 0, 0, 200, 0, null, null, 5048, 3764, 41, 643], "kab": 13, "aset": 597715276328, "pagu": 199144975000, "sdm": null, "ket": 450}, {"nama": "Sulawesi Barat", "u": [130, 706, null, null, 32, 0, 0, 133, null, null, 2193, 1353, 30, 329], "kab": 6, "aset": 140533466050, "pagu": 93759377000, "sdm": null, "ket": 530}], "aset_ns": 1047178839, "pagu_ns": 2471554000, "sdm": 97, "status": "Turun"}, {"no": 16, "nama": "BP3KP SULAWESI III", "provinsi": [{"nama": "Sulawesi Selatan", "u": [3077, 6664, null, null, 28, 44, 325, 206, null, null, 23255, 16606, 449, 3889], "kab": 24, "aset": 300456956561, "pagu": 409027689000, "sdm": null, "ket": 480}, {"nama": "Sulawesi Tenggara", "u": [1129, 2167, null, null, 0, 0, 0, 186, null, null, 9055, 6451, 62, 706], "kab": 17, "aset": 217335807813, "pagu": 233422245000, "sdm": null, "ket": 585}], "aset_ns": 12229778457, "pagu_ns": 2479946000, "sdm": 140, "status": "Turun"}, {"no": 17, "nama": "BP3KP MALUKU", "provinsi": [{"nama": "Maluku", "u": [81, 665, null, null, 16, 0, 0, 0, null, null, 88, 87, 39, 266], "kab": 11, "aset": 60978355189, "pagu": 155329375000, "sdm": null, "ket": 760}], "aset_ns": 2470114145, "pagu_ns": 2308955000, "sdm": 59, "status": "Turun"}, {"no": 18, "nama": "BP3KP PAPUA I", "provinsi": [{"nama": "Papua", "u": [851, 123, null, null, 44, 0, 330, 0, null, null, 2934, 1643, 19, 360], "kab": 9, "aset": 842696455238, "pagu": 519266224000, "sdm": null, "ket": 629}, {"nama": "Papua Pegunungan", "u": [300, 0, null, null, 0, 0, 0, 0, null, null, null, null, 1, null], "kab": 8, "aset": null, "pagu": null, "sdm": null, "ket": 427}, {"nama": "Papua Tengah", "u": [0, 19, null, null, 220, 0, 0, 0, null, null, null, 556, 12, null], "kab": 8, "aset": null, "pagu": null, "sdm": null, "ket": 587}, {"nama": "Papua Selatan", "u": [65, 56, null, null, 180, 43, 0, 0, null, null, null, 191, 20, null], "kab": 4, "aset": null, "pagu": null, "sdm": null, "ket": 686}], "aset_ns": 837290500, "pagu_ns": 3092370000, "sdm": 67, "status": "Tetap"}, {"no": 19, "nama": "BP3KP PAPUA II", "provinsi": [{"nama": "Papua Barat", "u": [500, 185, null, null, 60, 0, 68, 0, null, null, 1347, 229, 17, 259], "kab": 7, "aset": 225791603667, "pagu": 220788166000, "sdm": null, "ket": 332}, {"nama": "Papua Barat Daya", "u": [40, 221, null, null, 0, 0, 0, 0, null, null, null, 627, 7, null], "kab": 6, "aset": null, "pagu": null, "sdm": null, "ket": 435}], "aset_ns": 1322262990, "pagu_ns": 2676721000, "sdm": 52, "status": "Tetap"}], "w": {"bedah": 0.6, "rusus": 0.15, "rusun": 0.07, "psu": 0.04, "kumuh": 0.06, "flpp": 0.04, "kpp": 0.04, "kab": 0.3, "aset": 0.15, "pagu": 0.2, "sdm": 0.15, "ket": 0.2}, "tiers": {"bedah": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "rusus": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "rusun": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "psu": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "kumuh": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "flpp": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "kpp": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "kab": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "aset": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "pagu": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}, "sdm": {"balai": [100, 75, 50, 25], "prov": [100, 75, 50, 25]}, "ket": {"balai": [25, 50, 75, 100], "prov": [25, 50, 75, 100]}}, "wm": 0.7, "ws": 0.3, "thrP": {"hi": 55, "lo": 35}, "thrB": {"hi": 50, "lo": 35}, "kelas": ["Pendopo Kab", "Balai Desa", "Balai Dusun"], "rules": {"bedah": "old", "rusus": "old", "rusun": "old", "psu": "old", "kumuh": "old", "flpp": "old", "kpp": "old", "kab": "ge", "aset": "old", "pagu": "old", "sdm": "old", "ket": "old"}};
+
+/* ---------- definisi variabel ---------- */
+const UNIT=[
+ {k:'bedah',t:'Bedah Rumah',g:'Operator / Pembangunan'},
+ {k:'rusus',t:'Rumah Khusus',g:'Operator / Pembangunan'},
+ {k:'rusun',t:'Rumah Susun',g:'Operator / Pembangunan'},
+ {k:'psu',t:'Bantuan PSU',g:'Operator / Pembangunan'},
+ {k:'kumuh',t:'Kumuh dan Sanitasi',g:'Operator / Pembangunan'},
+ {k:'flpp',t:'FLPP',g:'Fasilitator / Pengembang'},
+ {k:'kpp',t:'KPP (Debitur)',g:'Fasilitator / Pengembang'}];
+const SUP=[
+ {k:'kab',t:'Jumlah Kab/Kota'},{k:'aset',t:'Aset yang Dikelola'},{k:'pagu',t:'Anggaran (Pagu)'},
+ {k:'sdm',t:'Sumber Daya Manusia'},{k:'ket',t:'Keterjangkauan'}];
+const UK=UNIT.map(x=>x.k), SK=SUP.map(x=>x.k), ALLK=[...UK,...SK];
+const LABEL={}; [...UNIT,...SUP].forEach(x=>LABEL[x.k]=x.t);
+const BIG=new Set(['aset','pagu']);
+
+/* ---------- perhitungan (sama dengan rumus Excel) ---------- */
+const nz=x=>(typeof x==='number'&&isFinite(x))?x:0;
+function scoreOf(x,t,pts,mode){
+  if(typeof x!=='number'||isNaN(x)) return 'No data';
+  if(mode==='label'){ if(x<=t[0])return pts[0]; if(x<=t[1])return pts[1]; if(x<=t[2])return pts[2]; return pts[3]; }
+  if(mode==='ge'){ if(x>=t[2])return pts[3]; if(x>=t[1])return pts[2]; if(x>=t[0])return pts[1]; return pts[0]; }
+  if(x>t[2]) return pts[3];
+  if(x<t[2]&&x>t[1]) return pts[2];
+  if(x<t[1]&&x>t[0]) return pts[1];
+  return pts[0];
+}
+function thresholds(vals){
+  if(!vals.length) vals=[0];
+  const mx=Math.max(...vals),mn=Math.min(...vals),r=mx-mn,q=r/4;
+  const t1=Math.round(q),t2=Math.round(t1+q),t3=Math.round(t2+q);
+  return {max:mx,min:mn,range:r,q,t:[t1,t2,t3]};
+}
+function aggBalai(b){
+  const u=Array(14).fill(0); b.provinsi.forEach(p=>p.u.forEach((x,i)=>u[i]+=nz(x)));
+  const o={}; UK.forEach((k,i)=>o[k]=[u[2*i],u[2*i+1]]);
+  const s=f=>b.provinsi.reduce((a,p)=>a+nz(p[f]),0);
+  o.kab=s('kab'); o.aset=s('aset')+nz(b.aset_ns); o.pagu=s('pagu')+nz(b.pagu_ns); o.sdm=nz(b.sdm); o.ket=s('ket');
+  return o;
+}
+function aggProv(p){
+  const o={}; UK.forEach((k,i)=>o[k]=[nz(p.u[2*i]),nz(p.u[2*i+1])]);
+  SK.forEach(k=>o[k]=nz(p[k])); return o;
+}
+function metric(o){const v={}; UK.forEach(k=>v[k]=o[k][0]+o[k][1]); SK.forEach(k=>v[k]=o[k]); return v}
+function compute(S){
+  const bAgg=S.balai.map(aggBalai), bV=bAgg.map(metric);
+  const provs=[]; S.balai.forEach(b=>b.provinsi.forEach(p=>provs.push({id:p.id,nama:p.nama,balai:b.nama,o:aggProv(p)})));
+  const pV=provs.map(p=>metric(p.o));
+  const thB={},thP={}; ALLK.forEach(k=>{thB[k]=thresholds(bV.map(v=>v[k]));thP[k]=thresholds(pV.map(v=>v[k]))});
+  const ev=(vals,th,which)=>{
+    const sc={}; ALLK.forEach(k=>sc[k]=scoreOf(vals[k],th[k].t,S.tiers[k][which],(S.rules&&S.rules[k])||'old'));
+    const sum=ks=>ks.reduce((a,k)=>a+(typeof sc[k]==='number'?sc[k]*S.w[k]:0),0);
+    const main=sum(UK),sup=sum(SK);
+    return {vals,sc,main,sup,total:main*S.wm+sup*S.ws};
+  };
+  const B=S.balai.map((b,i)=>({id:b.id,nama:b.nama,status:b.status,...ev(bV[i],thB,'balai')}));
+  const P=provs.map((p,i)=>({id:p.id,nama:p.nama,balai:p.balai,...ev(pV[i],thP,'prov')}));
+  return {B,P,thB,thP,bAgg};
+}
+
+/* ---------- state ---------- */
+const KEY='tipologi-bp3kp-v1';
+let S, cache=null, dirty={};
+const uid=()=>'i'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function freshState(){
+  const s=clone(DEFAULT);
+  s.balai.forEach(b=>{b.id=uid();b.provinsi.forEach(p=>p.id=uid())});
+  s.sim=simFromBalai(s);
+  return s;
+}
+function loadState(){
+  try{const t=localStorage.getItem(KEY); if(t){const o=JSON.parse(t); if(o&&o.balai&&o.w&&o.tiers) return o}}catch(e){}
+  return freshState();
+}
+let saveTimer=null;
+function touch(){
+  cache=null; dirty={input:true,perhitungan:true,'rekap-provinsi':true,'rekap-bp3kp':true,pengaturan:true,'simulasi-bp3kp':true,grafik:true,paparan:true};
+  clearTimeout(saveTimer);
+  const st=document.getElementById('saveStatus'); st.textContent='Menyimpan…';
+  saveTimer=setTimeout(()=>{
+    let ok=false; try{localStorage.setItem(KEY,JSON.stringify(S)); ok=true}catch(e){}
+    st.textContent= ok?'Tersimpan di peramban ini':'Belum tersimpan (peramban memblokir penyimpanan)';
+  },350);
+}
+const R=()=>cache||(cache=compute(S));
+
+/* ---------- format ---------- */
+const nf=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
+const fmt=x=>(typeof x==='number'&&isFinite(x))?nf.format(x):(x==null?'':String(x));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseNum(s){
+  s=String(s).trim().replace(/\s/g,''); if(s==='') return null;
+  s=s.replace(/\./g,'').replace(',','.'); const n=Number(s); return isFinite(n)?n:null;
+}
+const $=id=>document.getElementById(id);
+
+/* ---------- TAB: INPUT ---------- */
+const PFIELDS=[...UK.flatMap((k,i)=>[['u',2*i],['u',2*i+1]]),['kab'],['aset'],['pagu'],['sdm'],['ket']];
+function cellInput(b,p,f){
+  const v = f[0]==='u'? p.u[f[1]] : p[f[0]];
+  const big = f[0]==='aset'||f[0]==='pagu';
+  return `<td><input class="cell${big?' wide':''}" inputmode="decimal" data-b="${b.id}" data-p="${p.id}" data-f="${f.join(':')}" value="${v==null?'':fmt(v)}" aria-label="${esc(p.nama)} ${f.join(' ')}"></td>`;
+}
+function renderInput(){
+  const head1=`<tr><th class="namecol" rowspan="3">BP3KP / Provinsi</th>
+   <th class="grp" colspan="10">Operator / Pembangunan (unit)</th><th class="grp" colspan="4">Fasilitator / Pengembang</th>
+   <th class="grp" colspan="5">Variabel Pendukung (eksisting)</th><th class="grp" colspan="2">Nilai Balai Non Satker</th><th rowspan="3"></th></tr>`;
+  const head2=`<tr>${UNIT.map(u=>`<th colspan="2">${u.t}</th>`).join('')}
+   ${SUP.map(s=>`<th rowspan="2">${s.t}</th>`).join('')}<th rowspan="2">Aset</th><th rowspan="2">Anggaran</th></tr>`;
+  const head3=`<tr>${UNIT.map(()=>'<th>2025</th><th>2026</th>').join('')}</tr>`;
+  let body='';
+  S.balai.forEach((b,bi)=>{
+    body+=`<tr class="balai" data-brow="${b.id}"><td class="namecol"><input class="name" data-bn="${b.id}" value="${esc(b.nama)}" aria-label="Nama BP3KP"></td>`;
+    UK.forEach(k=>{body+=`<td class="num" data-sum="${b.id}:${k}:0"></td><td class="num" data-sum="${b.id}:${k}:1"></td>`});
+    body+=`<td class="num" data-sum="${b.id}:kab"></td><td class="num" data-sum="${b.id}:aset"></td><td class="num" data-sum="${b.id}:pagu"></td>`;
+    body+=`<td><input class="cell" inputmode="decimal" data-b="${b.id}" data-bf="sdm" value="${b.sdm==null?'':fmt(b.sdm)}" aria-label="SDM ${esc(b.nama)}"></td>`;
+    body+=`<td class="num" data-sum="${b.id}:ket"></td>`;
+    body+=`<td><input class="cell wide" inputmode="decimal" data-b="${b.id}" data-bf="aset_ns" value="${b.aset_ns==null?'':fmt(b.aset_ns)}" aria-label="Aset non satker ${esc(b.nama)}"></td>`;
+    body+=`<td><input class="cell wide" inputmode="decimal" data-b="${b.id}" data-bf="pagu_ns" value="${b.pagu_ns==null?'':fmt(b.pagu_ns)}" aria-label="Anggaran non satker ${esc(b.nama)}"></td>`;
+    body+=`<td><button class="x" data-delb="${b.id}" title="Hapus BP3KP ini">×</button></td></tr>`;
+    b.provinsi.forEach(p=>{
+      body+=`<tr class="prov"><td class="namecol"><input class="name" data-pn="${p.id}" data-b="${b.id}" value="${esc(p.nama)}" aria-label="Nama provinsi"></td>`;
+      PFIELDS.forEach(f=>body+=cellInput(b,p,f));
+      body+=`<td></td><td></td><td><button class="x" data-delp="${p.id}" data-b="${b.id}" title="Hapus provinsi ini">×</button></td></tr>`;
+    });
+    body+=`<tr class="addrow"><td class="namecol" colspan="1"><button class="btn small" data-addp="${b.id}">+ Provinsi</button></td><td colspan="24"></td></tr>`;
+  });
+  $('inputTable').innerHTML=`
+   <div class="legend"><span><i class="sw e"></i>Sel kuning bisa diubah</span><span><i class="sw c"></i>Baris abu-abu = total BP3KP, dihitung otomatis dari provinsi di bawahnya</span></div>
+   <div class="tablebox"><table><thead>${head1}${head2}${head3}</thead><tbody>${body}
+    <tr class="addrow"><td class="namecol"><button class="btn small" data-addb="1">+ BP3KP baru</button></td><td colspan="24"></td></tr></tbody></table></div>
+   <p class="small">Aset dan Anggaran pada baris BP3KP = jumlah provinsi + nilai Balai Non Satker. SDM diisi per BP3KP.</p>`;
+  updateSums(); fixSticky();
+}
+function updateSums(){
+  const r=R();
+  S.balai.forEach((b,i)=>{
+    const a=r.bAgg[i];
+    document.querySelectorAll(`[data-sum^="${b.id}:"]`).forEach(td=>{
+      const [,k,y]=td.dataset.sum.split(':');
+      const v = y!==undefined ? a[k][+y] : a[k];
+      td.textContent=fmt(v);
+    });
+  });
+}
+function bindInput(){
+  const root=$('p-input');
+  root.addEventListener('input',e=>{
+    const t=e.target;
+    if(t.dataset.bn){S.balai.find(b=>b.id===t.dataset.bn).nama=t.value;touch();return}
+    if(t.dataset.pn){S.balai.find(b=>b.id===t.dataset.b).provinsi.find(p=>p.id===t.dataset.pn).nama=t.value;touch();return}
+    if(t.classList.contains('cell')){
+      const v=parseNum(t.value); const b=S.balai.find(x=>x.id===t.dataset.b);
+      if(t.dataset.bf){b[t.dataset.bf]=v}
+      else{const p=b.provinsi.find(x=>x.id===t.dataset.p); const f=t.dataset.f.split(':'); if(f[0]==='u')p.u[+f[1]]=v; else p[f[0]]=v;}
+      touch(); updateSums();
+    }
+  });
+  root.addEventListener('focusin',e=>{const t=e.target; if(t.classList.contains('cell')){const v=parseNum(t.value); t.value=v==null?'':String(v).replace('.',','); t.select()}});
+  root.addEventListener('focusout',e=>{const t=e.target; if(t.classList.contains('cell')){const v=parseNum(t.value); t.value=v==null?'':fmt(v)}});
+  root.addEventListener('click',e=>{
+    const t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.addp){const b=S.balai.find(x=>x.id===t.dataset.addp); b.provinsi.push({id:uid(),nama:'Provinsi baru',u:Array(14).fill(null),kab:null,aset:null,pagu:null,sdm:null,ket:null}); touch(); renderInput(); return}
+    if(t.dataset.addb){S.balai.push({id:uid(),nama:'BP3KP BARU',aset_ns:null,pagu_ns:null,sdm:null,status:'Tetap',provinsi:[]}); touch(); renderInput(); return}
+    const del=t.dataset.delp||t.dataset.delb; if(del){
+      if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Yakin?';t.style.fontSize='12px';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='×';t.style.fontSize=''}},3000);return}
+      if(t.dataset.delp){const b=S.balai.find(x=>x.id===t.dataset.b); b.provinsi=b.provinsi.filter(p=>p.id!==t.dataset.delp)}
+      else S.balai=S.balai.filter(b=>b.id!==t.dataset.delb);
+      touch(); renderInput();
+    }
+  });
+}
+
+/* ---------- TAB: PENGATURAN ---------- */
+const RULE_DEF=()=>clone(DEFAULT.rules);
+function presetOf(){ const vals=ALLK.map(k=>S.rules[k]); const d=RULE_DEF();
+  if(ALLK.every(k=>S.rules[k]===d[k])) return 'excel'; if(vals.every(v=>v==='ge')) return 'ge'; if(vals.every(v=>v==='label')) return 'label'; return ''; }
+function renderPengaturan(){
+  const pct=v=>String(Math.round(v*100000)/1000).replace('.',',');
+  const sumU=UK.reduce((a,k)=>a+S.w[k],0), sumS=SK.reduce((a,k)=>a+S.w[k],0);
+  const sumCls=v=>Math.abs(v-1)<1e-9?'ok':'bad';
+  const wrow=(k)=>`<label for="w_${k}">${LABEL[k]}</label><span><input class="in" id="w_${k}" data-w="${k}" inputmode="decimal" value="${pct(S.w[k])}"> %</span>`;
+  const tierRows=ALLK.map(k=>`<tr><td class="namecol">${LABEL[k]}</td>
+    ${[0,1,2,3].map(i=>`<td><input class="in" style="width:64px" data-tier="${k}:balai:${i}" inputmode="decimal" value="${S.tiers[k].balai[i]}"></td>`).join('')}
+    ${[0,1,2,3].map(i=>`<td><input class="in" style="width:64px" data-tier="${k}:prov:${i}" inputmode="decimal" value="${S.tiers[k].prov[i]}"></td>`).join('')}</tr>`).join('');
+  $('p-pengaturan').innerHTML=`
+  <div class="grid2">
+   <div class="card"><h3>Bobot variabel utama</h3><div class="form">${UK.map(wrow).join('')}
+     <b>Jumlah</b><span class="sum ${sumCls(sumU)}">${pct(sumU)} % ${sumCls(sumU)==='ok'?'':'(harus 100)'}</span></div></div>
+   <div class="card"><h3>Bobot variabel pendukung</h3><div class="form">${SK.map(wrow).join('')}
+     <b>Jumlah</b><span class="sum ${sumCls(sumS)}">${pct(sumS)} % ${sumCls(sumS)==='ok'?'':'(harus 100)'}</span></div></div>
+   <div class="card"><h3>Bobot hasil akhir</h3><div class="form">
+     <label for="wm">Variabel utama</label><span><input class="in" id="wm" data-final="wm" inputmode="decimal" value="${pct(S.wm)}"> %</span>
+     <label for="ws">Variabel pendukung</label><span><input class="in" id="ws" data-final="ws" inputmode="decimal" value="${pct(S.ws)}"> %</span>
+     <b>Jumlah</b><span class="sum ${sumCls(S.wm+S.ws)}">${pct(S.wm+S.ws)} %</span></div></div>
+   <div class="card"><h3>Ambang batas kelas (skor total)</h3><div class="form">
+     <label for="thPhi">Provinsi, batas atas</label><input class="in" id="thPhi" data-thr="P:hi" inputmode="decimal" value="${S.thrP.hi}">
+     <label for="thPlo">Provinsi, batas bawah</label><input class="in" id="thPlo" data-thr="P:lo" inputmode="decimal" value="${S.thrP.lo}">
+     <label for="thBhi">BP3KP, batas atas</label><input class="in" id="thBhi" data-thr="B:hi" inputmode="decimal" value="${S.thrB.hi}">
+     <label for="thBlo">BP3KP, batas bawah</label><input class="in" id="thBlo" data-thr="B:lo" inputmode="decimal" value="${S.thrB.lo}"></div></div>
+   <div class="card"><h3>Nama kelas</h3><div class="form">
+     <label for="k0">Skor di atas batas atas</label><input class="in txt" id="k0" data-kelas="0" value="${esc(S.kelas[0])}">
+     <label for="k1">Skor di antara kedua batas</label><input class="in txt" id="k1" data-kelas="1" value="${esc(S.kelas[1])}">
+     <label for="k2">Skor di bawah batas bawah</label><input class="in txt" id="k2" data-kelas="2" value="${esc(S.kelas[2])}"></div></div>
+   <div class="card"><h3>Aturan batas rentang</h3>
+     <div class="seg" role="group" aria-label="Aturan batas rentang" style="flex-wrap:wrap">
+       <button data-preset="excel" aria-pressed="${presetOf()==='excel'}">Sama dengan Excel terbaru</button>
+       <button data-preset="ge" aria-pressed="${presetOf()==='ge'}">Semua: batas masuk rentang atas</button>
+       <button data-preset="label" aria-pressed="${presetOf()==='label'}">Semua: sesuai label</button></div>
+     <p class="small" style="margin:8px 0 0">Menentukan poin untuk nilai yang tepat sama dengan batas rentang (misalnya tepat 18). Di Excel terbaru, hanya Jumlah Kab/Kota yang memakai aturan "sama dengan atau lebih dari batas masuk rentang atas". Variabel lain masih memakai aturan lama. Aturan tiap variabel bisa diatur satu per satu di bagian bawah.</p></div>
+  </div>
+  <details><summary>Aturan batas per variabel</summary>
+   <div class="form" style="max-width:640px;margin-top:8px">${ALLK.map(k=>`<label for="r_${k}">${LABEL[k]}</label><select id="r_${k}" data-rule="${k}" class="in txt" style="width:auto">${[['old','Excel lama: nilai tepat di batas 2 atau 3 dapat poin terendah'],['ge','Nilai tepat di batas masuk rentang atas'],['label','Sesuai label (≤ batas atas rentang)']].map(([v,t])=>`<option value="${v}"${S.rules[k]===v?' selected':''}>${t}</option>`).join('')}</select>`).join('')}</div></details>
+  <details><summary>Poin tiap rentang per variabel</summary>
+   <p class="small">Urutan poin: rentang terendah sampai tertinggi. Pada SDM urutannya terbalik (makin banyak SDM, makin rendah poin), sama seperti Excel.</p>
+   <div class="tablebox" style="max-height:none"><table><thead><tr><th class="namecol" rowspan="2">Variabel</th><th class="grp" colspan="4">BP3KP</th><th class="grp" colspan="4">Provinsi</th></tr>
+   <tr style="top:0">${'<th>≤ B1</th><th>B1 – B2</th><th>B2 – B3</th><th>&gt; B3</th>'.repeat(2)}</tr></thead><tbody>${tierRows}</tbody></table></div></details>`;
+  fixSticky();
+}
+function bindPengaturan(){
+  const root=$('p-pengaturan');
+  root.addEventListener('change',e=>{
+    const t=e.target,d=t.dataset; const n=parseNum(t.value);
+    if(d.w){ if(n!=null) S.w[d.w]=n/100; touch(); renderPengaturan(); }
+    else if(d.final){ if(n!=null) S[d.final]=n/100; touch(); renderPengaturan(); }
+    else if(d.thr){ const [g,f]=d.thr.split(':'); if(n!=null) (g==='P'?S.thrP:S.thrB)[f]=n; touch(); renderPengaturan(); }
+    else if(d.kelas){ S.kelas[+d.kelas]=t.value||S.kelas[+d.kelas]; touch(); renderPengaturan(); }
+    else if(d.rule){ S.rules[d.rule]=t.value; touch(); renderPengaturan(); }
+    else if(d.tier){ const [k,g,i]=d.tier.split(':'); if(n!=null) S.tiers[k][g][+i]=n; touch(); renderPengaturan(); }
+  });
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-preset]'); if(b){const p=b.dataset.preset; S.rules=p==='excel'?RULE_DEF():Object.fromEntries(ALLK.map(k=>[k,p])); touch(); renderPengaturan()}});
+}
+
+/* ---------- TAB: PERHITUNGAN ---------- */
+let calcView='balai';
+function renderPerhitungan(){
+  const r=R(), isB=calcView==='balai', rows=isB?r.B:r.P, th=isB?r.thB:r.thP;
+  // reorder: utama(7) + total, then pendukung(5) + total
+  const cells=(row)=>{
+    const c=k=>`<td class="n">${fmt(row.vals[k])}</td><td class="n score">${fmt(row.sc[k])}</td>`;
+    return UK.map(c).join('')+`<td class="n calc score">${fmt(row.main)}</td>`+SK.map(c).join('')+`<td class="n calc score">${fmt(row.sup)}</td><td class="n calc score">${fmt(row.total)}</td>`;
+  };
+  const body=rows.map(row=>`<tr><td class="namecol">${esc(row.nama)}</td>${isB?'':`<td>${esc(row.balai)}</td>`}${cells(row)}</tr>`).join('');
+  const thRows=ALLK.map(k=>{const x=th[k],p=S.tiers[k][isB?'balai':'prov'],t=x.t;
+    return `<tr><td class="namecol">${LABEL[k]}</td><td class="n">${fmt(x.max)}</td><td class="n">${fmt(x.min)}</td><td class="n">${fmt(x.range)}</td>
+     ${S.rules[k]==='ge'?`<td class="n">&lt; ${fmt(t[0])}</td><td class="n">${fmt(t[0])} – &lt; ${fmt(t[1])}</td><td class="n">${fmt(t[1])} – &lt; ${fmt(t[2])}</td><td class="n">≥ ${fmt(t[2])}</td>`
+     :`<td class="n">≤ ${fmt(t[0])}</td><td class="n">&gt; ${fmt(t[0])} – ${fmt(t[1])}</td><td class="n">&gt; ${fmt(t[1])} – ${fmt(t[2])}</td><td class="n">&gt; ${fmt(t[2])}</td>`}
+     <td class="n">${p.join(' / ')}</td></tr>`}).join('');
+  const hdr=(()=>{
+    const u=UK.map(k=>`<th colspan="2">${LABEL[k]}<div class="small">bobot ${fmt(S.w[k]*100)}%</div></th>`).join('');
+    const s=SK.map(k=>`<th colspan="2">${LABEL[k]}<div class="small">bobot ${fmt(S.w[k]*100)}%</div></th>`).join('');
+    const sub2=k=>'<th>Nilai</th><th>Skor</th>';
+    return `<tr><th class="namecol" rowspan="3">${isB?'BP3KP':'Provinsi'}</th>${isB?'':'<th rowspan="3">BP3KP</th>'}
+      <th class="grp" colspan="14">Variabel Utama</th><th rowspan="3" class="grp">Total skor utama</th>
+      <th class="grp" colspan="10">Variabel Pendukung</th><th rowspan="3" class="grp">Total skor pendukung</th><th rowspan="3" class="grp">Total variabel<div class="small">${fmt(S.wm*100)}% utama + ${fmt(S.ws*100)}% pendukung</div></th></tr>
+      <tr>${u}${s}</tr><tr>${ALLK.map(sub2).join('')}</tr>`;
+  })();
+  $('p-perhitungan').innerHTML=`
+   <div class="bar"><div class="seg" role="group" aria-label="Tampilan"><button data-view="balai" aria-pressed="${isB}">Per BP3KP (${r.B.length})</button><button data-view="prov" aria-pressed="${!isB}">Per Provinsi (${r.P.length})</button></div>
+    <span class="small">Skor tiap variabel ditentukan dari rentang (nilai tertinggi − terendah) ÷ 4, lalu dikalikan bobotnya.</span></div>
+   <div class="tablebox"><table><thead>${hdr}</thead><tbody>${body}</tbody></table></div>
+   <h2>Rentang penilaian (${isB?'BP3KP':'Provinsi'})</h2>
+   <div class="tablebox" style="max-height:none"><table><thead><tr><th class="namecol" style="top:0">Variabel</th><th style="top:0">Maks</th><th style="top:0">Min</th><th style="top:0">Rentang</th><th style="top:0">Poin rendah</th><th style="top:0">Poin 2</th><th style="top:0">Poin 3</th><th style="top:0">Poin tinggi</th><th style="top:0">Poin per rentang</th></tr></thead><tbody>${thRows}</tbody></table></div>`;
+  fixSticky();
+}
+function bindPerhitungan(){
+  $('p-perhitungan').addEventListener('click',e=>{const b=e.target.closest('[data-view]'); if(b){calcView=b.dataset.view; renderPerhitungan()}});
+}
+
+/* ---------- TAB: REKAP ---------- */
+let orderMode={prov:'rank',balai:'rank'};
+function kelasOf(m,hi,lo){
+  const K=S.kelas; if(typeof m!=='number') return {a:'No Data',b:'No Data',c:'No Data'};
+  return {a:m<hi?K[1]:K[0], b:m<lo?K[1]:K[0], c:m<lo?K[2]:(m<hi?K[1]:K[0])};
+}
+const chip=n=>{const i=S.kelas.indexOf(n); return `<span class="chip ${i===0?'a':i===1?'b':i===2?'c':'nd'}">${esc(n)}</span>`};
+function renderRekap(which){
+  const isB=which==='balai', r=R(), rows=(isB?r.B:r.P).map((x,i)=>({...x,idx:i+1}));
+  const thr=isB?S.thrB:S.thrP, ord=orderMode[which];
+  const sorted=[...rows].sort((a,b)=>b.total-a.total);
+  const show=ord==='rank'?sorted:rows;
+  const rankOf=new Map(sorted.map((x,i)=>[x.id,i+1]));
+  const cls=rows.map(x=>kelasOf(x.total,thr.hi,thr.lo));
+  const cmap=new Map(rows.map((x,i)=>[x.id,cls[i]]));
+  const cnt=(key,name)=>cls.filter(c=>c[key]===name).length;
+  const K=S.kelas;
+  const cards=`<div class="cards">
+    <div class="card"><h3>3 tipe (batas ${thr.hi} dan ${thr.lo})</h3>${[0,1,2].map(i=>`<div class="row"><span>${chip(K[i])}</span><b>${cnt('c',K[i])}</b></div>`).join('')}</div>
+    <div class="card"><h3>2 tipe, batas ${thr.hi}</h3>${[0,1].map(i=>`<div class="row"><span>${chip(K[i])}</span><b>${cnt('a',K[i])}</b></div>`).join('')}</div>
+    <div class="card"><h3>2 tipe, batas ${thr.lo}</h3>${[0,1].map(i=>`<div class="row"><span>${chip(K[i])}</span><b>${cnt('b',K[i])}</b></div>`).join('')}</div></div>`;
+  const statusSel=x=>{const b=S.balai.find(z=>z.id===x.id); return `<select data-status="${x.id}" aria-label="Status ${esc(x.nama)}">${['Tetap','Naik','Turun'].map(o=>`<option${(b.status||'Tetap')===o?' selected':''}>${o}</option>`).join('')}</select>`};
+  const body=show.map(x=>{const c=cmap.get(x.id); return `<tr>
+    <td class="c">${rankOf.get(x.id)}</td><td class="namecol">${esc(x.nama)}</td>${isB?'':`<td>${esc(x.balai)}</td>`}
+    <td class="n">${fmt(x.main)}</td><td class="n">${fmt(x.sup)}</td>
+    <td class="n">${fmt(x.main*S.wm)}</td><td class="n">${fmt(x.sup*S.ws)}</td><td class="n score calc">${fmt(x.total)}</td>
+    <td class="c">${chip(c.a)}</td><td class="c">${chip(c.b)}</td><td class="c">${chip(c.c)}</td>${isB?`<td class="c">${statusSel(x)}</td>`:''}</tr>`}).join('');
+  $('p-rekap-'+(isB?'bp3kp':'provinsi')).innerHTML=`
+   <div class="bar"><div class="seg" role="group" aria-label="Urutan"><button data-ord="rank" aria-pressed="${ord==='rank'}">Urut peringkat</button><button data-ord="input" aria-pressed="${ord==='input'}">Urut sesuai input</button></div>
+    <span class="small">Peringkat dari skor total tertinggi. Batas kelas bisa diubah di tab Pengaturan.</span></div>
+   ${cards}
+   <div class="tablebox"><table><thead>
+    <tr><th rowspan="2">Peringkat</th><th class="namecol" rowspan="2">${isB?'BP3KP':'Provinsi'}</th>${isB?'':'<th rowspan="2">BP3KP</th>'}
+     <th class="grp" colspan="2">Total skor</th><th class="grp" colspan="3">Hasil akhir</th><th class="grp" colspan="3">Kelas Balai</th>${isB?'<th rowspan="2">Status</th>':''}</tr>
+    <tr><th>Utama</th><th>Pendukung</th><th>Utama × ${fmt(S.wm*100)}%</th><th>Pendukung × ${fmt(S.ws*100)}%</th><th>Total variabel</th><th>Batas ${thr.hi}</th><th>Batas ${thr.lo}</th><th>3 tipe</th></tr>
+   </thead><tbody>${body}</tbody></table></div>`;
+  const root=$('p-rekap-'+(isB?'bp3kp':'provinsi'));
+  fixSticky();
+  root.onclick=e=>{const b=e.target.closest('[data-ord]'); if(b){orderMode[which]=b.dataset.ord; renderRekap(which)}};
+  root.onchange=e=>{const t=e.target; if(t.dataset.status){S.balai.find(z=>z.id===t.dataset.status).status=t.value; touch()}};
+}
+
+/* ---------- TAB: SIMULASI BP3KP ---------- */
+let simOrder='card';
+function simFromBalai(s){return s.balai.map(b=>({id:uid(),nama:b.nama,aset_ns:b.aset_ns,pagu_ns:b.pagu_ns,sdm:b.sdm,ids:b.provinsi.map(p=>p.id)}))}
+function ensureSim(){ if(!Array.isArray(S.sim)) S.sim=simFromBalai(S); }
+function simInfo(){
+  const pm=new Map(); S.balai.forEach(b=>b.provinsi.forEach(p=>pm.set(p.id,{p,asal:b.nama})));
+  S.sim.forEach(sb=>sb.ids=sb.ids.filter(id=>pm.has(id)));
+  const seen=new Set(); S.sim.forEach(sb=>sb.ids=sb.ids.filter(id=>!seen.has(id)&&seen.add(id)));
+  return {pm,pool:[...pm.keys()].filter(id=>!seen.has(id))};
+}
+function simCompute(pm){
+  const bal=S.sim.map(sb=>({id:sb.id,nama:sb.nama,aset_ns:sb.aset_ns,pagu_ns:sb.pagu_ns,sdm:sb.sdm,provinsi:sb.ids.map(id=>pm.get(id).p)}));
+  return compute({...S,balai:bal});
+}
+function renderSim(){
+  const {pm,pool}=simInfo();
+  const opts=cur=>`<option value="pool"${cur==='pool'?' selected':''}>Belum ditempatkan</option>`+S.sim.map(sb=>`<option value="${sb.id}"${cur===sb.id?' selected':''}>${esc(sb.nama)}</option>`).join('');
+  const prow=(id,cur)=>{const x=pm.get(id); return `<div class="prow"><span>${esc(x.p.nama)}<small>asal: ${esc(x.asal)}</small></span><select data-mv="${id}" aria-label="Pindahkan ${esc(x.p.nama)}">${opts(cur)}</select></div>`};
+  const cards=S.sim.map(sb=>`<div class="card simcard" data-card="${sb.id}"><div class="simhead"><span class="grip" draggable="true" data-grip="${sb.id}" title="Seret untuk mengubah urutan">⠿</span><input class="name" data-sn="${sb.id}" value="${esc(sb.nama)}" aria-label="Nama BP3KP"><button class="x" data-shift="-1:${sb.id}" title="Geser ke depan" aria-label="Geser ke depan">◀</button><button class="x" data-shift="1:${sb.id}" title="Geser ke belakang" aria-label="Geser ke belakang">▶</button><button class="x" data-sdel="${sb.id}" title="Hapus BP3KP ini (provinsinya jadi belum ditempatkan)">×</button></div>
+     <div class="small">${sb.ids.length} provinsi</div>${sb.ids.map(id=>prow(id,sb.id)).join('')||'<div class="small">Belum ada provinsi.</div>'}
+     <div class="nsrow"><span>Aset non satker</span><input class="in" inputmode="decimal" data-sf="aset_ns:${sb.id}" value="${sb.aset_ns==null?'':fmt(sb.aset_ns)}">
+      <span>Anggaran non satker</span><input class="in" inputmode="decimal" data-sf="pagu_ns:${sb.id}" value="${sb.pagu_ns==null?'':fmt(sb.pagu_ns)}">
+      <span>SDM</span><input class="in" inputmode="decimal" data-sf="sdm:${sb.id}" value="${sb.sdm==null?'':fmt(sb.sdm)}"></div></div>`).join('');
+  const poolCard=`<div class="card simcard pool"><h3>Belum ditempatkan</h3>${pool.length?pool.map(id=>prow(id,'pool')).join(''):'<div class="small">Semua provinsi sudah punya BP3KP.</div>'}</div>`;
+  $('p-simulasi-bp3kp').innerHTML=`
+   <div class="note">Urutan kartu BP3KP bisa diatur: seret tanda ⠿ di kiri nama, atau tekan ◀ ▶. Atur sendiri pengelompokan provinsi ke dalam BP3KP. Pindahkan provinsi lewat kotak pilihan di sebelahnya. Angka variabel provinsi diambil dari tab Input Variabel dan tidak berubah. Tab lain tetap memakai susunan BP3KP di tab Input Variabel.</div>
+   <div class="bar"><button class="btn primary" id="simAdd">+ BP3KP baru</button><button class="btn" id="simReset">Samakan dengan susunan tab Input</button>
+    <span class="small">BP3KP baru perlu diisi Aset non satker, Anggaran non satker, dan SDM. Kosong dianggap 0 (pada SDM, nilai 0 justru mendapat poin tertinggi).</span></div>
+   <div class="simgrid">${poolCard}${cards}</div>
+   <h2>Hasil simulasi</h2><div id="simResult"></div>`;
+  renderSimResult(pm);
+}
+function renderSimResult(pm){
+  if(!pm) pm=simInfo().pm;
+  const r=simCompute(pm), thr=S.thrB, rows=r.B.map((x,i)=>({...x,n:S.sim[i].ids.length,names:S.sim[i].ids.map(id=>pm.get(id).p.nama).join(', ')}));
+  const sorted=[...rows].sort((a,b)=>b.total-a.total), rk=new Map(sorted.map((x,i)=>[x.id,i+1]));
+  const shown=simOrder==='rank'?sorted:rows;
+  const cls=new Map(rows.map(x=>[x.id,kelasOf(x.total,thr.hi,thr.lo)]));
+  const K=S.kelas, cnt=n=>rows.filter(x=>cls.get(x.id).c===n).length;
+  const sc=k=>`<th>${LABEL[k]}</th>`;
+  const body=shown.map(x=>{const c=cls.get(x.id);return `<tr><td class="c">${rk.get(x.id)}</td><td class="namecol">${esc(x.nama)}</td><td class="c">${x.n}</td><td class="wrap">${esc(x.names)}</td>
+    <td class="n">${fmt(x.main)}</td><td class="n">${fmt(x.sup)}</td><td class="n score calc">${fmt(x.total)}</td>
+    <td class="c">${chip(c.a)}</td><td class="c">${chip(c.b)}</td><td class="c">${chip(c.c)}</td>${ALLK.map(k=>`<td class="n">${fmt(x.sc[k])}</td>`).join('')}</tr>`}).join('');
+  $('simResult').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Urutan hasil"><button data-simord="rank" aria-pressed="${simOrder==='rank'}">Urut peringkat</button><button data-simord="card" aria-pressed="${simOrder==='card'}">Urut sesuai kartu</button></div></div><div class="cards"><div class="card"><h3>${rows.length} BP3KP, 3 tipe (batas ${thr.hi} dan ${thr.lo})</h3>${[0,1,2].map(i=>`<div class="row"><span>${chip(K[i])}</span><b>${cnt(K[i])}</b></div>`).join('')}</div></div>
+   <div class="tablebox"><table><thead><tr><th>Peringkat</th><th class="namecol">BP3KP</th><th>Jumlah provinsi</th><th>Provinsi</th><th>Skor utama</th><th>Skor pendukung</th><th>Total variabel</th><th>Batas ${thr.hi}</th><th>Batas ${thr.lo}</th><th>3 tipe</th>${ALLK.map(k=>`<th>Skor ${LABEL[k]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  fixSticky();
+}
+function bindSim(){
+  const root=$('p-simulasi-bp3kp');
+  root.addEventListener('change',e=>{const t=e.target; if(t.dataset.mv){
+    S.sim.forEach(sb=>sb.ids=sb.ids.filter(x=>x!==t.dataset.mv)); if(t.value!=='pool') S.sim.find(sb=>sb.id===t.value).ids.push(t.dataset.mv);
+    touch(); renderSim(); }});
+  root.addEventListener('input',e=>{const t=e.target;
+    if(t.dataset.sn){S.sim.find(b=>b.id===t.dataset.sn).nama=t.value; touch(); renderSimResult(); return}
+    if(t.dataset.sf){const [f,id]=t.dataset.sf.split(':'); S.sim.find(b=>b.id===id)[f]=parseNum(t.value); touch(); renderSimResult()}});
+  let dragId=null;
+  root.addEventListener('dragstart',e=>{const g=e.target.closest&&e.target.closest('[data-grip]'); if(!g) return; dragId=g.dataset.grip; try{e.dataTransfer.setData('text/plain',dragId); e.dataTransfer.effectAllowed='move'}catch(x){}
+    const c=root.querySelector(`[data-card="${dragId}"]`); if(c) c.classList.add('drag')});
+  root.addEventListener('dragover',e=>{const c=e.target.closest('[data-card]'); if(!dragId||!c) return; e.preventDefault(); root.querySelectorAll('.over').forEach(x=>x.classList.remove('over')); c.classList.add('over')});
+  root.addEventListener('dragend',()=>{dragId=null; root.querySelectorAll('.over,.drag').forEach(x=>x.classList.remove('over','drag'))});
+  root.addEventListener('drop',e=>{const c=e.target.closest('[data-card]'); if(!dragId||!c) return; e.preventDefault();
+    const i=S.sim.findIndex(b=>b.id===dragId), j=S.sim.findIndex(b=>b.id===c.dataset.card); dragId=null;
+    if(i>=0&&j>=0&&i!==j){const [m]=S.sim.splice(i,1); S.sim.splice(j,0,m); touch(); renderSim()} else renderSim()});
+  root.addEventListener('focusout',e=>{const t=e.target; if(t.dataset.sn) renderSim(); else if(t.dataset.sf){const v=parseNum(t.value); t.value=v==null?'':fmt(v)}});
+  root.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.simord){simOrder=t.dataset.simord; renderSimResult(); return}
+    if(t.dataset.shift){const [d,id]=t.dataset.shift.split(':'); const i=S.sim.findIndex(b=>b.id===id), j=i+Number(d);
+      if(j>=0&&j<S.sim.length){const [m]=S.sim.splice(i,1); S.sim.splice(j,0,m); touch(); renderSim()} return}
+    if(t.id==='simAdd'){S.sim.push({id:uid(),nama:'BP3KP BARU '+(S.sim.length+1),aset_ns:null,pagu_ns:null,sdm:null,ids:[]}); touch(); renderSim(); return}
+    if(t.id==='simReset'){ if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Klik lagi untuk menyamakan';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Samakan dengan susunan tab Input'}},3000);return}
+      S.sim=simFromBalai(S); touch(); renderSim(); return}
+    if(t.dataset.sdel){ if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Yakin?';t.style.fontSize='12px';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='×';t.style.fontSize=''}},3000);return}
+      S.sim=S.sim.filter(b=>b.id!==t.dataset.sdel); touch(); renderSim()}
+  });
+}
+/* ---------- TAB: GRAFIK ---------- */
+let gSrc='balai', gOrd='rank', gView='total';
+function renderGrafik(){
+  const r=R(); let rows,thr,judul;
+  if(gSrc==='prov'){rows=r.P;thr=S.thrP;judul='Total Variabel per Provinsi'}
+  else if(gSrc==='sim'){rows=simCompute(simInfo().pm).B;thr=S.thrB;judul='Total Variabel per BP3KP (hasil simulasi)'}
+  else {rows=r.B;thr=S.thrB;judul='Total Variabel per BP3KP'}
+  rows=rows.map(x=>({nama:x.nama,main:x.main*S.wm,sup:x.sup*S.ws,total:x.total}));
+  if(gOrd==='rank') rows=[...rows].sort((a,b)=>b.total-a.total);
+  const K=S.kelas, ci=v=>v<thr.lo?2:(v<thr.hi?1:0), colr=['var(--good)','var(--mid)','var(--low)'];
+  const cnt=[0,0,0]; rows.forEach(x=>cnt[ci(x.total)]++);
+  const W=1100,L=250,Rm=70,T=96,rowH=rows.length>24?24:32,bh=Math.round(rowH*.64),H=T+rows.length*rowH+64;
+  const xmax=Math.max(10,Math.ceil(Math.max(thr.hi+10,...rows.map(x=>x.total),1)/10)*10);
+  const x=v=>L+(W-L-Rm)*v/xmax;
+  let g='';
+  for(let v=0;v<=xmax;v+=10) g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T-8}" y2="${T+rows.length*rowH}" stroke="var(--grid)" stroke-width="1"/><text x="${x(v)}" y="${T-14}" text-anchor="middle" font-size="12" fill="var(--muted)">${v}</text>`;
+  rows.forEach((d,i)=>{const y=T+i*rowH+(rowH-bh)/2, ty=T+i*rowH+rowH/2+4.5;
+    g+=`<text x="${L-10}" y="${ty}" text-anchor="end" font-size="${rows.length>24?12:13.5}" fill="var(--ink)">${esc(d.nama)}</text>`;
+    if(gView==='total') g+=`<rect x="${L}" y="${y}" width="${Math.max(0,x(d.total)-L)}" height="${bh}" rx="2" fill="${colr[ci(d.total)]}"/>`;
+    else g+=`<rect x="${L}" y="${y}" width="${Math.max(0,x(d.main)-L)}" height="${bh}" fill="var(--seg1)"/><rect x="${x(d.main)}" y="${y}" width="${Math.max(0,x(d.main+d.sup)-x(d.main))}" height="${bh}" fill="var(--seg2)"/>`;
+    g+=`<text x="${x(d.total)+8}" y="${ty}" font-size="${rows.length>24?12:13.5}" font-weight="600" fill="var(--ink)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" style="font-family:var(--mono)">${fmt(Math.round(d.total*100)/100)}</text>`;
+  });
+  const yb=T+rows.length*rowH;
+  [[thr.hi,'Batas '+thr.hi],[thr.lo,'Batas '+thr.lo]].forEach(([v,t])=>{g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T-8}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${x(v)}" y="${T-30}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${t}</text>`});
+  let lg='',lx=L;
+  const items=gView==='total'?[0,1,2].map(i=>[colr[i],`${K[i]} (${cnt[i]})`]):[['var(--seg1)',`Variabel utama × ${fmt(S.wm*100)}%`],['var(--seg2)',`Variabel pendukung × ${fmt(S.ws*100)}%`]];
+  items.forEach(([c,t])=>{lg+=`<rect x="${lx}" y="${yb+26}" width="14" height="14" rx="2" fill="${c}"/><text x="${lx+20}" y="${yb+38}" font-size="13.5" fill="var(--ink)">${esc(t)}</text>`; lx+=40+t.length*7.6});
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(judul)}" style="font-family:var(--font)">
+    <text x="16" y="30" font-size="22" font-weight="600" fill="var(--ink)">${esc(judul)}</text>
+    <text x="16" y="52" font-size="13" fill="var(--muted)">${rows.length} ${gSrc==='prov'?'provinsi':'BP3KP'}, ${gView==='total'?'warna menunjukkan kelas (3 tipe)':'komposisi skor total'}. Skor total = ${fmt(S.wm*100)}% utama + ${fmt(S.ws*100)}% pendukung.</text>
+    ${g}${lg}</svg>`;
+  const seg=(key,val,txt,cur)=>`<button data-g="${key}:${val}" aria-pressed="${cur===val}">${txt}</button>`;
+  $('p-grafik').innerHTML=`<div class="opt">
+    <span><span class="lbl">Data</span><span class="seg" role="group">${seg('src','balai','Rekap BP3KP',gSrc)}${seg('src','sim','Simulasi BP3KP',gSrc)}${seg('src','prov','Rekap Provinsi',gSrc)}</span></span>
+    <span><span class="lbl">Urutan</span><span class="seg" role="group">${seg('ord','rank','Peringkat',gOrd)}${seg('ord','card','Sesuai susunan',gOrd)}</span></span>
+    <span><span class="lbl">Tampilan</span><span class="seg" role="group">${seg('view','total','Total + kelas',gView)}${seg('view','comp','Komposisi skor',gView)}</span></span>
+    <button class="btn" id="btnFull">Layar penuh</button></div>
+   <div id="chartBox">${svg}</div>
+   <p class="small">Untuk bahan tayang: buka Layar penuh lalu ambil tangkapan layar, atau tempel langsung ke slide. Warna dan batas mengikuti tab Pengaturan.</p>`;
+}
+function bindGrafik(){
+  $('p-grafik').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.g){const [k,v]=b.dataset.g.split(':'); if(k==='src')gSrc=v; else if(k==='ord')gOrd=v; else gView=v; renderGrafik(); return}
+    if(b.id==='btnFull'){const el=$('chartBox'); try{ (el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{b.textContent='Layar penuh tidak didukung di sini'}) }catch(x){b.textContent='Layar penuh tidak didukung di sini'}}});
+}
+/* ---------- TAB: PAPARAN (slide untuk tangkapan layar) ---------- */
+const CLC=['#d9ecd0','#fbddd0','#fdf5c4'];
+const f2=v=>(typeof v==='number'&&isFinite(v))?v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):String(v);
+const f3=v=>(typeof v==='number'&&isFinite(v))?v.toLocaleString('id-ID',{maximumFractionDigits:3}):String(v);
+function kidx(m,hi,lo){return {a:m<hi?1:0,b:m<lo?1:0,c:m<lo?2:(m<hi?1:0)}}
+function slideFrame(title,sub,body,h){return `<div class="slidewrap" data-h="${h}"><div class="slide" style="height:${h}px"><div class="sl-band"><h2>${esc(title)}</h2><h3>${esc(sub)}</h3><div class="sl-brand">KEMENTERIAN PERUMAHAN<br>DAN KAWASAN PERMUKIMAN</div></div>${body}</div></div>`}
+function intervalCol(k,i,th,fs){
+  const big=(k==='aset'||k==='pagu'), fm=v=>big?(v/1e9).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v);
+  const tb=(thx,which)=>{const t=thx[k].t,p=S.tiers[k][which],ge=S.rules[k]==='ge';
+    const rg=(a,b)=>(a===b)?'–':`${fm(a)} – ${fm(b)}`;
+    const lab=ge?[`&lt; ${fm(t[0])}`,`${fm(t[0])} – &lt; ${fm(t[1])}`,`${fm(t[1])} – &lt; ${fm(t[2])}`,`≥ ${fm(t[2])}`]:[`≤ ${fm(t[0])}`,t[0]===t[1]?'–':`&gt; ${fm(t[0])} – ${fm(t[1])}`,t[1]===t[2]?'–':`&gt; ${fm(t[1])} – ${fm(t[2])}`,`&gt; ${fm(t[2])}`];
+    return `<table class="sl-int" style="font-size:${fs}px"><colgroup><col style="width:72%"><col style="width:28%"></colgroup><tr><th>Interval</th><th>Nilai</th></tr>${lab.map((l,j)=>`<tr><td class="iv">${l}</td><td>${fmt(p[j])}</td></tr>`).join('')}</table>`};
+  return `<div class="sl-col"><div class="sl-pill" style="font-size:${fs+1}px"><span class="sl-num">${i}</span>${LABEL[k]}${UK.includes(k)&&k!=='kumuh'?' (Unit)':''}${big?'<br><small>(dalam Rp miliar)</small>':''}</div>
+    <div class="sl-sub">Satuan Kerja</div>${tb(th.P,'prov')}<div class="sl-sub">Balai</div>${tb(th.B,'balai')}</div>`;
+}
+function paparanSlides(){
+  const r=R(), th={P:r.thP,B:r.thB}, hi=S.thrB.hi, lo=S.thrB.lo, KP=S.kelas;
+  let out='';
+  const intv=(keys,start,fs,cols)=>`<div class="sl-body"><div class="sl-cols" style="grid-template-columns:repeat(${cols},1fr)">${keys.map((k,i)=>intervalCol(k,start+i,th,fs)).join('')}</div></div>`;
+  out+=`<div class="slidehead"><b>1. Interval sub variabel utama (1/2)</b><button class="btn small" data-full="0">Layar penuh</button></div>`+slideFrame('Interval Sub Variabel Utama (1/2)','Tipologi UPT Kementerian PKP',intv(['bedah','rusus','rusun','psu'],1,16,4),720);
+  out+=`<div class="slidehead"><b>2. Interval sub variabel utama (2/2)</b><button class="btn small" data-full="1">Layar penuh</button></div>`+slideFrame('Interval Sub Variabel Utama (2/2)','Tipologi UPT Kementerian PKP',`<div class="sl-body" style="padding-left:110px;padding-right:110px"><div class="sl-cols" style="grid-template-columns:repeat(3,1fr)">${['kumuh','flpp','kpp'].map((k,i)=>intervalCol(k,5+i,th,16)).join('')}</div></div>`,720);
+  out+=`<div class="slidehead"><b>3. Interval sub variabel pendukung</b><button class="btn small" data-full="2">Layar penuh</button></div>`+slideFrame('Interval Sub Variabel Pendukung','Tipologi UPT Kementerian PKP',intv(['kab','aset','pagu','sdm','ket'],1,14,5),720);
+  const cnt=[0,0,0]; r.B.forEach(x=>cnt[kidx(x.total,hi,lo).c]++);
+  const card=(i,rng,txt)=>`<div class="sl-card"><div class="sl-thr"><small>Ambang Batas</small><b>${rng}</b></div><div class="sl-type"><small>Tipe Balai</small><b>${esc(KP[i])}</b></div><p>${txt} <b>(${cnt[i]} BP3KP)</b></p></div>`;
+  out+=`<div class="slidehead"><b>4. Penetapan tipologi</b><button class="btn small" data-full="3">Layar penuh</button></div>`+slideFrame('Penetapan Tipologi UPT','Kementerian PKP',`<div class="sl-cards">${card(0,'&gt; '+hi,`berdasarkan penjumlahan dari variabel utama dan variabel pendukung dengan nilai <b>lebih dari ${hi}</b>.`)}${card(1,lo+' – '+hi,`berdasarkan penjumlahan dari variabel utama dan variabel pendukung dengan nilai <b>${lo} sampai ${hi}</b>.`)}${card(2,'&lt; '+lo,`berdasarkan penjumlahan dari variabel utama dan variabel pendukung dengan nilai <b>kurang dari ${lo}</b>.`)}</div>`,720);
+  const sim=(rows,names,title,sub,idx,wil)=>{
+    const n=rows.length, rowH=Math.max(16,Math.min(26,Math.floor(500/Math.max(n,1)))), fs=rowH>=24?13:rowH>=20?11.5:rowH>=17?10:9;
+    const H=Math.max(720,84+20+14+38+12+70+n*rowH+60);
+    const sorted=[...rows].sort((a,b)=>b.total-a.total), rk=new Map(sorted.map((x,i)=>[x.id,i+1]));
+    const legend=`<div class="sl-legend"><div class="sl-chip"><i style="background:${CLC[0]}">&gt; ${hi}</i><span>${esc(KP[0])}</span></div><div class="sl-chip"><i style="background:${CLC[1]}">${lo}-${hi}</i><span>${esc(KP[1])}</span></div><div class="sl-chip"><i style="background:${CLC[2]}">&lt; ${lo}</i><span>${esc(KP[2])}</span></div></div>`;
+    const calc=`<table class="sl-tab sl-calc${wil?' wl':''}" style="font-size:${fs}px"><tr><th colspan="7" style="font-size:${fs+1}px;padding:4px">${wil?'Perhitungan Balai':'Perhitungan'}</th></tr>
+      <tr><th class="s">No.</th><th class="s">BP3KP</th><th class="s">Skor<br>Utama</th><th class="s">Skor<br>Pendukung</th><th class="s">Hasil<br>Utama<br>(${fmt(S.wm*100)}%)</th><th class="s">Hasil<br>Pendukung<br>(${fmt(S.ws*100)}%)</th><th class="s">Total<br>Variabel</th></tr>
+      ${rows.map((x,i)=>`<tr class="r" style="height:${rowH}px"><td>${i+1}</td><td class="l nw">${esc(x.nama)}</td><td>${f3(x.main)}</td><td>${f3(x.sup)}</td><td>${f3(x.main*S.wm)}</td><td>${f3(x.sup*S.ws)}</td><td><b>${f3(x.total)}</b></td></tr>`).join('')}</table>`;
+    const rank=`<table class="sl-tab sl-rank${wil?' wl':''}" style="font-size:${fs}px"><tr><th class="g1" colspan="${wil?4:3}" style="font-size:${fs+1}px;padding:4px">Peringkat Balai</th><th class="g2" colspan="3" style="font-size:${fs+1}px;padding:4px">Kelas Balai</th></tr>
+      <tr><th class="s0">No</th><th class="s0">Nomenklatur UPT</th>${wil?'<th class="s0">Wilayah Kerja</th>':''}<th class="s0">Total Variabel</th><th class="s">Kelas Balai<br>(ambang batas ${hi})</th><th class="s">Kelas Balai<br>(ambang batas ${lo})</th><th class="s">Kelas Balai<br>dengan 3 type</th></tr>
+      ${sorted.map((x,i)=>{const c=kidx(x.total,hi,lo);return `<tr class="r" style="height:${rowH}px"><td class="b">${i+1}</td><td class="l b nw">${esc(x.nama)}</td>${wil?`<td class="l b" style="font-size:${fs-1.5}px;min-width:210px">${esc(x.wil)}</td>`:''}<td class="b">${f2(x.total)}</td><td style="background:${CLC[c.a]}">${esc(KP[c.a])}</td><td style="background:${CLC[c.b]}">${esc(KP[c.b])}</td><td style="background:${CLC[c.c]}">${esc(KP[c.c])}</td></tr>`}).join('')}</table>`;
+    return slideFrame(title,sub,`<div class="sl-body" style="padding-top:12px">${legend}<div class="sl-two" style="grid-template-columns:auto minmax(0,1fr)"><div>${calc}<div class="sl-foot"><span>*Perhitungan</span></div></div><div>${rank}<div class="sl-foot"><span>*Peringkat Balai</span><span>*Kelas Balai</span></div></div></div></div>`,H);
+  };
+  const rowsB=r.B.map(x=>({...x}));
+  out+=`<div class="slidehead"><b>5. Simulasi penghitungan tipologi BP3KP (susunan saat ini)</b><button class="btn small" data-full="4">Layar penuh</button></div>`+sim(rowsB,null,'Simulasi Penghitungan Tipologi BP3KP','Kementerian PKP',0,false);
+  const {pm}=simInfo(), rs=simCompute(pm).B.map((x,i)=>({...x,wil:S.sim[i].ids.map(id=>pm.get(id).p.nama).join(' dan ')}));
+  out+=`<div class="slidehead"><b>6. Simulasi penghitungan tipologi BP3KP (susunan tab Simulasi)</b><button class="btn small" data-full="5">Layar penuh</button></div>`+sim(rs,null,'Simulasi Penghitungan Tipologi BP3KP',S.simJudul,0,true);
+  return out;
+}
+function fitSlides(){
+  document.querySelectorAll('#pprSlides .slidewrap').forEach(w=>{const sl=w.firstElementChild,fs=document.fullscreenElement===w; sl.style.height=''; sl.style.transform='none'; const h=Math.max(720,sl.offsetHeight); sl.style.height=h+'px'; const sc=(fs?Math.min(innerWidth/1280,innerHeight/h):w.clientWidth/1280);
+    sl.style.transform=`scale(${sc})`; w.style.height=(h*sc)+'px'});
+}
+function renderPaparan(){
+  $('p-paparan').innerHTML=`<div class="note">Tiap kotak di bawah adalah satu slide yang angkanya otomatis mengikuti data. Ambil tangkapan layar tiap slide, atau tekan Layar penuh dulu supaya lebih bersih. Slide 5 memakai susunan BP3KP di tab Input Variabel, slide 6 memakai susunan di tab Simulasi.</div>
+   <div class="card" style="margin-bottom:6px"><h3>Teks pada slide</h3><div class="form" style="grid-template-columns:auto 1fr 1fr 1fr;align-items:center">
+     <label>Nama kelas</label><span class="small" style="grid-column:2/5">${esc(S.kelas[0])} · ${esc(S.kelas[1])} · ${esc(S.kelas[2])} <i>(diubah di tab Pengaturan)</i></span>
+     <label>Subjudul slide 6</label><input class="in txt" style="width:100%;grid-column:2/5" data-simj="1" value="${esc(S.simJudul)}" aria-label="Subjudul slide 6"></div></div>
+   <div style="margin:8px 0"><button class="btn" id="btnPptx">Ekspor ke PPTX</button> <span class="small" id="pptxStatus">Semua 6 slide jadi satu file PowerPoint (berupa gambar, tampilan sama persis).</span></div>\n   <div id="pprSlides">${paparanSlides()}</div>`;
+  fitSlides();
+}
+async function saveFile(name,blob){
+  try{ const d=window.claude&&claude.use?await claude.use('downloads'):null; if(d){ await d.save({filename:name,data:blob}); return 'ok' } }catch(e){ if(e&&e.code==='declined') return 'declined' }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return 'ok';
+}
+async function exportPptx(){
+  const st=$('pptxStatus'), btn=$('btnPptx');
+  if(typeof html2canvas==='undefined'||typeof PptxGenJS==='undefined'){ st.textContent='Pustaka PPTX belum termuat. Periksa koneksi internet.'; return }
+  btn.disabled=true;
+  try{
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const ws=[...document.querySelectorAll('#pprSlides .slidewrap')], pp=new PptxGenJS(); pp.layout='LAYOUT_WIDE';
+    for(let i=0;i<ws.length;i++){
+      st.textContent=`Membuat slide ${i+1} dari ${ws.length}…`;
+      const sl=ws[i].firstElementChild, h=sl.offsetHeight;
+      const cv=await html2canvas(sl,{scale:2,backgroundColor:'#ffffff',useCORS:true,width:1280,height:h,windowWidth:1400,
+        onclone:(doc,el)=>{el.style.transform='none'; const w=el.parentElement; w.style.height=h+'px'; w.style.overflow='visible'; w.style.border='0'}});
+      const W=13.333,H=7.5, r=Math.min(W/1280,H/h), iw=1280*r, ih=h*r;
+      pp.addSlide().addImage({data:cv.toDataURL('image/png'),x:(W-iw)/2,y:(H-ih)/2,w:iw,h:ih});
+    }
+    st.textContent='Menyusun file…';
+    const blob=await pp.write({outputType:'blob'});
+    const res=await saveFile('Paparan_Tipologi_BP3KP.pptx',blob);
+    st.textContent=res==='ok'?'File PPTX dibuat. Jika tidak terunduh, buka file HTML lengkap lalu coba lagi.':'Dibatalkan.';
+  }catch(e){ st.textContent='Gagal membuat PPTX: '+(e&&e.message||e) }
+  btn.disabled=false;
+}
+function bindPaparan(){
+  const root=$('p-paparan');
+  root.addEventListener('click',e=>{ if(e.target.id==='btnPptx') exportPptx() });
+  root.addEventListener('input',e=>{const t=e.target;
+    if(t.dataset.simj){S.simJudul=t.value; touch(); $('pprSlides').innerHTML=paparanSlides(); fitSlides()}});
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-full]'); if(!b) return;
+    const w=document.querySelectorAll('#pprSlides .slidewrap')[+b.dataset.full];
+    try{ (w.requestFullscreen?w.requestFullscreen():Promise.reject()).catch(()=>{b.textContent='Layar penuh tidak didukung di sini'}) }catch(x){b.textContent='Layar penuh tidak didukung di sini'}});
+  window.addEventListener('resize',fitSlides);
+  document.addEventListener('fullscreenchange',()=>{fitSlides(); const w=document.fullscreenElement; if(w&&w.classList.contains('slidewrap')){w.style.display='flex';w.style.alignItems='center';w.style.justifyContent='center'} else document.querySelectorAll('#pprSlides .slidewrap').forEach(x=>{x.style.display=''})});
+}
+/* ---------- tema ---------- */
+function applyTheme(t,save){
+  document.documentElement.setAttribute('data-theme',t);
+  $('btnTheme').textContent = t==='dark'?'Mode siang':'Mode malam';
+  if(save) try{localStorage.setItem('tipologi-tema',t)}catch(e){}
+}
+function initTheme(){
+  let t=null; try{t=localStorage.getItem('tipologi-tema')}catch(e){}
+  if(t!=='dark'&&t!=='light'){ const a=document.documentElement.getAttribute('data-theme'); t=(a==='dark'||a==='light')?a:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }
+  applyTheme(t,false);
+  $('btnTheme').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+}
+/* ---------- IMPOR EXCEL ---------- */
+let pendingImport=null;
+function cnum(x){ if(typeof x==='number'&&isFinite(x)) return x; if(typeof x==='string'&&x.trim()!==''){const n=Number(x.trim().replace(/\./g,'').replace(',','.')); return isFinite(n)?n:null} return null }
+function parseExcel(wb){
+  const find=re=>wb.SheetNames.find(n=>re.test(n));
+  const nm=find(/variabel.*input/i)||find(/input/i)||find(/variabel/i);
+  if(!nm) throw new Error('Sheet "Variabel (input)" tidak ditemukan di berkas ini.');
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:null,blankrows:true});
+  const ns={};
+  rows.forEach(r=>{const n=r[26]; if(typeof n==='string'&&/^BP3KP/i.test(n.trim())) ns[n.trim()]={aset:cnum(r[27]),pagu:cnum(r[28]),sdm:cnum(r[29])}});
+  const balai=[], warn=[], sums=[]; let cur=null, cached=null;
+  rows.forEach(r=>{
+    const a=r[0], b=typeof r[1]==='string'?r[1].trim():'';
+    if(typeof a==='number'&&/^BP3KP/i.test(b)){
+      const n=ns[b]; if(!n) warn.push(`Nilai Balai Non Satker untuk ${b} tidak ditemukan (dianggap kosong).`);
+      cur={id:uid(),nama:b,aset_ns:n?n.aset:null,pagu_ns:n?n.pagu:null,sdm:(n&&n.sdm!=null)?n.sdm:cnum(r[20]),status:'Tetap',provinsi:[]};
+      balai.push(cur); cached=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,21].map(i=>cnum(r[i])||0); sums.push(cached); return;
+    }
+    if(cur&&b&&(a==null||a==='')&&!/^BP3KP/i.test(b)){
+      cur.provinsi.push({id:uid(),nama:b,u:Array.from({length:14},(_,i)=>cnum(r[2+i])),kab:cnum(r[17]),aset:cnum(r[18]),pagu:cnum(r[19]),sdm:cnum(r[20]),ket:cnum(r[21])});
+    }
+  });
+  if(!balai.length) throw new Error('Tidak ada baris BP3KP yang dikenali. Pastikan sheet memakai susunan kolom yang sama dengan Excel asli.');
+  const mism=[];
+  balai.forEach((b,i)=>{const tot=Array(16).fill(0); b.provinsi.forEach(p=>{p.u.forEach((x,j)=>tot[j]+=nz(x)); tot[14]+=nz(p.kab); tot[15]+=nz(p.ket)});
+    if(tot.some((v,j)=>Math.abs(v-sums[i][j])>1e-6)) mism.push(b.nama)});
+  // bobot dan ambang batas (opsional)
+  const sh=re=>{const n=find(re); return n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true}):null};
+  const P=sh(/^perhitungan$/i), RP=sh(/^rekap provinsi$/i), RB=sh(/^rekap bp3kp$/i);
+  const set={};
+  if(P&&P[3]){const idx={bedah:2,rusus:7,rusun:12,psu:17,kumuh:22,flpp:27,kpp:32,kab:39,aset:42,pagu:45,sdm:48,ket:51}; const w={}; let ok=true;
+    Object.entries(idx).forEach(([k,i])=>{const v=cnum(P[3][i]); if(v==null||v<0||v>1) ok=false; else w[k]=v}); if(ok) set.w=w;}
+  {const P2=wb.Sheets[find(/^perhitungan$/i)]; if(P2){const cols={bedah:'G',rusus:'L',rusun:'Q',psu:'V',kumuh:'AA',flpp:'AF',kpp:'AK',kab:'AP',aset:'AS',pagu:'AV',sdm:'AY',ket:'BB'}; const rl={}; let n=0;
+    Object.entries(cols).forEach(([k,c])=>{const f=P2[c+'7']&&P2[c+'7'].f; if(typeof f==='string'){ rl[k]=f.includes('>=')?'ge':(f.includes('<=')?'label':'old'); n++ }});
+    if(n===12) set.rules=rl;}}
+  const thr=R=>R&&R[4]&&cnum(R[4][22])!=null&&cnum(R[4][23])!=null?{hi:cnum(R[4][22]),lo:cnum(R[4][23])}:null;
+  if(thr(RP)) set.thrP=thr(RP); if(thr(RB)) set.thrB=thr(RB);
+  if(RP&&RP[3]&&cnum(RP[3][6])!=null&&cnum(RP[3][7])!=null){set.wm=cnum(RP[3][6]); set.ws=cnum(RP[3][7])}
+  return {sheet:nm,balai,warn,mism,set};
+}
+function showPreview(res,fname){
+  pendingImport=res;
+  const np=res.balai.reduce((a,b)=>a+b.provinsi.length,0), hasSet=Object.keys(res.set).length>0;
+  const list=res.balai.map(b=>`${esc(b.nama)} (${b.provinsi.length})`).join(', ');
+  $('impPreview').innerHTML=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+    <p style="margin:0 0 6px"><b>${esc(fname)}</b>, sheet "${esc(res.sheet)}": ditemukan <b>${res.balai.length} BP3KP</b> dan <b>${np} provinsi</b>.</p>
+    <p class="small" style="margin:0 0 6px">${list}</p>
+    ${res.mism.length?`<p class="small" style="margin:0 0 6px;color:var(--low)">Perhatian: angka total BP3KP di Excel berbeda dari jumlah provinsinya pada ${esc(res.mism.join(', '))}. Web memakai jumlah dari provinsinya.</p>`:''}
+    ${res.warn.map(w=>`<p class="small" style="margin:0 0 6px;color:var(--low)">${esc(w)}</p>`).join('')}
+    ${hasSet?`<label class="small" style="display:block;margin:0 0 8px"><input type="checkbox" id="impSet" checked> Ikut ambil bobot variabel, bobot akhir, ambang batas, dan aturan batas rentang dari Excel</label>`:''}
+    <p class="small" style="margin:0 0 8px">Data Input akan diganti. Susunan di tab Simulasi disamakan dengan susunan baru. Status Tetap/Naik/Turun dipertahankan untuk BP3KP yang namanya sama.</p>
+    <button class="btn primary" id="impApply">Terapkan ke web</button> <button class="btn" id="impCancel">Batal</button></div>`;
+  $('impApply').onclick=()=>{
+    const old=new Map(S.balai.map(b=>[b.nama,b.status]));
+    res.balai.forEach(b=>{if(old.has(b.nama)) b.status=old.get(b.nama)});
+    S.balai=res.balai; S.sim=simFromBalai(S);
+    const use=$('impSet')&&$('impSet').checked; if(use) Object.assign(S,clone(res.set));
+    pendingImport=null; touch(); $('impPreview').innerHTML=''; $('impMsg').textContent=`Data dari Excel sudah diterapkan (${res.balai.length} BP3KP, ${np} provinsi).`;
+    renderInput();
+  };
+  $('impCancel').onclick=()=>{pendingImport=null; $('impPreview').innerHTML=''; $('impMsg').textContent='Impor dibatalkan.'; $('fileXlsx').value=''};
+}
+function readFile(f){
+  if(!f) return;
+  if(typeof XLSX==='undefined'){ $('impMsg').textContent='Pustaka pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'; return }
+  $('impMsg').textContent='Membaca berkas…'; $('impPreview').innerHTML='';
+  const fr=new FileReader();
+  fr.onerror=()=>{$('impMsg').textContent='Berkas tidak bisa dibaca.'};
+  fr.onload=()=>{ try{ const wb=XLSX.read(new Uint8Array(fr.result),{type:'array'}); const res=parseExcel(wb); $('impMsg').textContent='Berkas terbaca. Periksa ringkasan di bawah.'; showPreview(res,f.name) }
+    catch(e){ $('impMsg').textContent=(e&&e.message)?e.message:'Berkas bukan Excel yang dikenali.' } };
+  fr.readAsArrayBuffer(f);
+}
+function bindImport(){
+  $('fileXlsx').addEventListener('change',e=>readFile(e.target.files[0]));
+  const box=$('importBox');
+  box.addEventListener('dragover',e=>{e.preventDefault()});
+  box.addEventListener('drop',e=>{e.preventDefault(); const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) readFile(f)});
+}
+/* ---------- header menempel ---------- */
+function fixSticky(){
+  document.querySelectorAll('.panel.on thead').forEach(h=>{let acc=0; [...h.rows].forEach(tr=>{[...tr.cells].forEach(c=>c.style.top=acc+'px'); acc+=tr.offsetHeight})});
+}
+/* ---------- tabs ---------- */
+const RENDER={input:renderInput,pengaturan:renderPengaturan,perhitungan:renderPerhitungan,'rekap-provinsi':()=>renderRekap('prov'),'rekap-bp3kp':()=>renderRekap('balai'),'simulasi-bp3kp':renderSim,grafik:renderGrafik,paparan:renderPaparan};
+let cur='input';
+function show(tab,setHash){
+  if(!RENDER[tab]) tab='input'; cur=tab;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));
+  if(dirty[tab]!==false){RENDER[tab](); dirty[tab]=false}
+  if(setHash) try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}
+}
+/* ---------- data / export ---------- */
+function exportXlsx(){
+  if(typeof XLSX==='undefined'){ $('saveStatus').textContent='Pustaka Excel belum termuat. Periksa koneksi internet.'; return }
+  const r=R(), wb=XLSX.utils.book_new();
+  const hdrIn=['BP3KP / Provinsi',...UNIT.flatMap(u=>[u.t+' 2025',u.t+' 2026']),...SUP.map(s=>s.t),'Aset Non Satker','Anggaran Non Satker'];
+  const inp=[hdrIn];
+  S.balai.forEach((b,i)=>{const a=r.bAgg[i];
+    inp.push([b.nama,...UK.flatMap(k=>a[k]),a.kab,a.aset,a.pagu,a.sdm,a.ket,nz(b.aset_ns),nz(b.pagu_ns)]);
+    b.provinsi.forEach(p=>inp.push(['   '+p.nama,...p.u.map(nz),nz(p.kab),nz(p.aset),nz(p.pagu),nz(p.sdm),nz(p.ket)]));});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(inp),'Variabel (input)');
+  const calc=(rows,name)=>{
+    const h=[name,...ALLK.flatMap(k=>[LABEL[k]+' (nilai)',LABEL[k]+' (skor)']),'Total skor utama','Total skor pendukung','Total variabel'];
+    const a=[h]; rows.forEach(x=>a.push([x.nama,...ALLK.flatMap(k=>[x.vals[k],x.sc[k]]),x.main,x.sup,x.total]));return a};
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(calc(r.B,'BP3KP')),'Perhitungan BP3KP');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(calc(r.P,'Provinsi')),'Perhitungan Provinsi');
+  const rekap=(rows,thr,isB)=>{
+    const s=[...rows].sort((a,b)=>b.total-a.total);
+    const a=[['Peringkat','Nama','Skor utama','Skor pendukung','Utama x bobot','Pendukung x bobot','Total variabel','Kelas (batas '+thr.hi+')','Kelas (batas '+thr.lo+')','Kelas 3 tipe',...(isB?['Status']:[])]];
+    s.forEach((x,i)=>{const c=kelasOf(x.total,thr.hi,thr.lo); a.push([i+1,x.nama,x.main,x.sup,x.main*S.wm,x.sup*S.ws,x.total,c.a,c.b,c.c,...(isB?[x.status||'Tetap']:[])])});return a};
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rekap(r.P,S.thrP,false)),'Rekap Provinsi');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rekap(r.B,S.thrB,true)),'Rekap BP3KP');
+  {const {pm}=simInfo(), rs=simCompute(pm), a=[['Peringkat','BP3KP (simulasi)','Jumlah provinsi','Provinsi','Skor utama','Skor pendukung','Total variabel','Batas '+S.thrB.hi,'Batas '+S.thrB.lo,'3 tipe']];
+    rs.B.map((x,i)=>({x,i})).sort((p,q)=>q.x.total-p.x.total).forEach(({x,i},j)=>{const c=kelasOf(x.total,S.thrB.hi,S.thrB.lo); a.push([j+1,x.nama,S.sim[i].ids.length,S.sim[i].ids.map(id=>pm.get(id).p.nama).join(', '),x.main,x.sup,x.total,c.a,c.b,c.c])});
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Simulasi BP3KP');}
+  try{ const ab=XLSX.write(wb,{bookType:'xlsx',type:'array'}); saveFile('Matriks_Variabel_Tipologi_BP3KP.xlsx',new Blob([ab],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})).then(r=>{$('saveStatus').textContent=r==='ok'?'Excel dibuat. Jika tidak terunduh, gunakan Salin Data.':'Dibatalkan.'}) }
+  catch(e){$('saveStatus').textContent='Gagal membuat Excel di halaman ini. Gunakan Salin Data.'}
+}
+function setup(){
+  S=loadState();
+  // lengkapi nilai bawaan untuk data lama
+  ['wm','ws','thrP','thrB','kelas'].forEach(k=>{if(S[k]==null)S[k]=clone(DEFAULT[k])});
+  if(!S.rules){ S.rules=clone(DEFAULT.rules); if(S.mode==='label') ALLK.forEach(k=>S.rules[k]='label'); }
+  delete S.mode;
+  if(!S.kpNames) S.kpNames=['Balai Besar P3KP','BP3KP Tipe A','BP3KP Tipe B'];
+  if(S.simJudul==null) S.simJudul='KEMENTERIAN PKP (USULAN)';
+  ensureSim(); dirty={input:true,pengaturan:true,perhitungan:true,'rekap-provinsi':true,'rekap-bp3kp':true,'simulasi-bp3kp':true,grafik:true,paparan:true};
+  initTheme(); bindInput(); bindPengaturan(); bindPerhitungan(); bindSim(); bindGrafik(); bindImport(); bindPaparan();
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab,true)));
+  window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  $('btnXlsx').onclick=exportXlsx;
+  $('btnData').onclick=()=>{const box=$('dataBox'); box.hidden=!box.hidden; if(!box.hidden){$('dataText').value=JSON.stringify(S);$('dataMsg').textContent=''}};
+  $('btnCopy').onclick=async()=>{const t=$('dataText'); t.value=JSON.stringify(S); t.select();
+    try{await navigator.clipboard.writeText(t.value); $('dataMsg').textContent='Tersalin.'}catch(e){$('dataMsg').textContent='Teks sudah dipilih. Tekan Ctrl+C untuk menyalin.'}};
+  $('btnLoad').onclick=()=>{try{const o=JSON.parse($('dataText').value); if(!o.balai||!o.w||!o.tiers) throw 0; S=o; ensureSim(); touch(); renderCurrent(); $('dataMsg').textContent='Data dimuat.'}catch(e){$('dataMsg').textContent='Teks bukan data yang valid.'}};
+  const rb=$('btnReset'); rb.onclick=()=>{
+    if(rb.dataset.arm!=='1'){rb.dataset.arm='1';rb.textContent='Klik lagi untuk mengembalikan';setTimeout(()=>{rb.dataset.arm='';rb.textContent='Kembalikan data awal'},3500);return}
+    rb.dataset.arm='';rb.textContent='Kembalikan data awal'; S=freshState(); touch(); renderCurrent(); };
+  show((location.hash||'#input').slice(1));
+  window.__app={get S(){return S},compute,R,kelasOf};
+}
+function renderCurrent(){RENDER[cur](); dirty[cur]=false}
+setup();
+</script>
+
+</body></html>
